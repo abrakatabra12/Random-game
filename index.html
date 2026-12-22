@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RANDOM·GAME | 오늘 커피는 누가 살까?</title>
+<style>
+:root{--wine:#713541;--rose:#8e4a57;--cream:#f7f2e9;--ink:#30272a;--muted:#8b7c7d;--line:#e8ddd5}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,Pretendard,"Noto Sans KR",sans-serif}
+.wrap{max-width:900px;margin:auto;padding:28px 22px 60px}.brand{font-size:12px;letter-spacing:3px;color:var(--wine);font-weight:900}.hero{text-align:center;padding:30px 0 24px}.hero h1{font-size:clamp(30px,6vw,48px);margin:10px 0;color:var(--wine);letter-spacing:-2px}.hero p{color:var(--muted);margin:0}
+.panel{background:#fffdfa;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 8px 30px #55332a08}
+.panel h2{font-size:16px;margin:0 0 15px}.add{display:flex;gap:8px}.add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;outline-color:var(--rose)}
+button{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer;transition:.18s}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--wine);color:white}.secondary{background:#f1e7e3;color:var(--wine)}.ghost{background:transparent;color:var(--muted);padding:8px}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.player{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 13px;background:#f7efeb;border-radius:999px;font-size:13px}.player button{padding:0 3px;background:none;color:#a18d8b}
+.status{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:12px}.turn{font-weight:800;color:var(--wine)}
+.stage{position:relative;min-height:310px;border-radius:18px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 72%);overflow:hidden;display:flex;align-items:center;justify-content:center}
+#scene{width:100%;height:310px;display:block}
+.cup{position:absolute;z-index:2;left:50%;top:45%;transform:translate(-50%,-50%);width:104px;height:118px;border-radius:12px 12px 30px 30px;background:linear-gradient(90deg,#6b2e3b,#a65d68 48%,#632936);box-shadow:inset -10px 0 15px #3c142b55,0 16px 22px #39202b35;transition:opacity .4s,transform .65s;pointer-events:none}
+.cup:before{content:"";position:absolute;left:-5px;top:-8px;width:114px;height:18px;border-radius:50%;background:linear-gradient(#c17b80,#6b2e3b);border:3px solid #542431}
+.cup:after{content:"R";position:absolute;inset:40px 0 auto;text-align:center;color:#f4d9ce;font-size:25px;font-weight:900;letter-spacing:2px}
+.cup.shake{animation:shake .13s infinite}.cup.pour{transform:translate(105px,-135px) rotate(68deg);opacity:0}
+@keyframes shake{0%{transform:translate(-50%,-50%) rotate(-8deg)}50%{transform:translate(-50%,-50%) rotate(8deg)}100%{transform:translate(-50%,-50%) rotate(-8deg)}}
+.controls{text-align:center;padding:17px 0 4px}.controls button{min-width:150px}.hint{font-size:12px;color:var(--muted);margin-top:10px}
+.resultline{text-align:center;font-size:22px;font-weight:900;color:var(--wine);min-height:32px;margin-top:8px}.results{display:grid;gap:9px}.score{display:flex;justify-content:space-between;padding:13px 15px;background:#f8f2ee;border-radius:12px}.score.winner{background:#efe0df;outline:1px solid #d9b9b8}.score small{color:var(--muted)}.announce{text-align:center;padding:20px;border-radius:16px;background:#f5e9e6;color:var(--wine);font-weight:850;font-size:20px}
+.hidden{display:none!important}.footer{text-align:center;color:#a99b98;font-size:11px;margin-top:30px}
+@media(max-width:560px){.wrap{padding:20px 14px 40px}.panel{padding:17px}.stage,#scene{min-height:270px;height:270px}.cup{width:88px;height:102px}.cup:before{width:98px}.add button{padding:12px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="brand">RANDOM · GAME</div>
+<header class="hero"><div style="font-size:28px">☕</div><h1>오늘 커피는 누가 살까?</h1><p>주사위 세 개를 굴려 가장 낮은 점수가 나온 사람이 커피 쏘기!</p></header>
+<section class="panel">
+<h2>01. 참가자 등록</h2><form class="add" id="addForm"><input id="playerName" maxlength="12" placeholder="이름을 입력하세요" autocomplete="off"><button class="primary">추가</button></form>
+<div class="players" id="players"></div>
+<div class="status" style="margin:15px 0 0"><span id="count">참가자 0명</span><button class="ghost" id="clearPlayers">모두 지우기</button></div>
+</section>
+<section class="panel">
+<div class="status"><span class="turn" id="turnLabel">게임을 시작해 주세요</span><span id="progress">0 / 0</span></div>
+<div class="stage"><canvas id="scene"></canvas><div class="cup" id="cup"></div></div>
+<div class="resultline" id="resultline"></div>
+<div class="controls"><button class="primary" id="startBtn">게임 시작</button><button class="primary hidden" id="rollBtn">컵 흔들고 굴리기</button><button class="secondary hidden" id="nextBtn">다음 참가자</button><button class="secondary hidden" id="finalBtn">최종 결과 보기</button><div class="hint" id="hint">참가자를 2명 이상 등록해 주세요.</div></div>
+</section>
+<section class="panel hidden" id="scorePanel"><h2>02. 전체 점수</h2><div class="results" id="scores"></div><div class="announce hidden" id="winner"></div><div style="text-align:center;margin-top:16px"><button class="primary" id="againBtn">새 게임</button></div></section>
+<div class="footer">RANDOM·GAME · 오늘의 커피 당번 결정</div>
+</main>
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import {RoundedBoxGeometry} from 'https://esm.sh/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+import * as CANNON from 'https://esm.sh/cannon-es@0.20.0';
+const $=id=>document.getElementById(id);
+let players=[],turn=0,rolling=false,results=[],world,scene,camera,renderer,items=[],floor,raf;
+const canvas=$('scene');
+function init3D(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xf8f1e9);
+ camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,7.8,11);camera.lookAt(0,0,0);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x9a7770,2));
+ const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(-4,9,5);light.castShadow=true;scene.add(light);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(13,9),new THREE.MeshStandardMaterial({color:0xf2e7dc,roughness:.88}));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
+ const wallMat=new THREE.MeshStandardMaterial({color:0xdccbc0,roughness:1});
+ for(const [x,z,sx,sz] of [[0,-4.3,13,.2],[-6.4,0,.2,9],[6.4,0,.2,9]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.4,sz),wallMat);m.position.set(x,-.02,z);scene.add(m)}
+ world=new CANNON.World({gravity:new CANNON.Vec3(0,-17,0)});world.allowSleep=true;world.broadphase=new CANNON.SAPBroadphase(world);
+ world.defaultContactMaterial.friction=.48;world.defaultContactMaterial.restitution=.32;
+ const mat=new CANNON.Material('dice');const groundMat=new CANNON.Material('ground');
+ world.addContactMaterial(new CANNON.ContactMaterial(mat,groundMat,{friction:.55,restitution:.28}));
+ const plane=new CANNON.Body({mass:0,material:groundMat,shape:new CANNON.Plane()});plane.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(plane);
+ for(const [x,z,sx,sz] of [[0,-4.1,13,.2],[-6.3,0,.2,9],[6.3,0,.2,9]]){const b=new CANNON.Body({mass:0,material:groundMat,shape:new CANNON.Box(new CANNON.Vec3(sx/2,.3,sz/2))});b.position.set(x,-.12,z);world.addBody(b)}
+ window.diceMat=mat;resize();window.addEventListener('resize',resize);animate();
+}
+function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function faceTexture(n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fffaf3';x.fillRect(0,0,256,256);x.fillStyle='#713541';x.font='bold 150px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),128,132);return new THREE.CanvasTexture(c)}
+function addDice(){
+ items.forEach(o=>{scene.remove(o.mesh);world.removeBody(o.body)});items=[];
+ const geo=new RoundedBoxGeometry(.92,.92,.92,4,.1);
+ for(let i=0;i<3;i++){
+  const mats=[1,2,3,4,5,6].map(faceTexture);
+  const mesh=new THREE.Mesh(geo,mats);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+  const body=new CANNON.Body({mass:1.25,material:window.diceMat,shape:new CANNON.Box(new CANNON.Vec3(.46,.46,.46)),linearDamping:.22,angularDamping:.22});
+  body.position.set((Math.random()-.5)*1.3,2.1+i*.35,-1.8);body.quaternion.setFromEuler(Math.random()*5,Math.random()*5,Math.random()*5);
+  body.velocity.set((Math.random()-.5)*5,2+Math.random()*3,3+Math.random()*4);body.angularVelocity.set((Math.random()-.5)*16,Math.random()*17,(Math.random()-.5)*16);world.addBody(body);items.push({mesh,body});
+ }
+}
+function animate(){raf=requestAnimationFrame(animate);if(world){world.step(1/60);for(const o of items){o.mesh.position.copy(o.body.position);o.mesh.quaternion.copy(o.body.quaternion)}}renderer.render(scene,camera)}
+function topNumber(body){
+ const up=new CANNON.Vec3(0,1,0);let best=-1,dot=-99;
+ const axes=[{v:new CANNON.Vec3(1,0,0),n:1},{v:new CANNON.Vec3(-1,0,0),n:6},{v:new CANNON.Vec3(0,1,0),n:2},{v:new CANNON.Vec3(0,-1,0),n:5},{v:new CANNON.Vec3(0,0,1),n:3},{v:new CANNON.Vec3(0,0,-1),n:4}];
+ for(const a of axes){const v=body.quaternion.vmult(a.v);const d=v.dot(up);if(d>dot){dot=d;best=a.n}}
+ return best;
+}
+function syncPlayers(){ $('players').innerHTML='';players.forEach((p,i)=>{const el=document.createElement('span');el.className='player';el.append(document.createTextNode(p));const b=document.createElement('button');b.textContent='×';b.title='삭제';b.onclick=()=>{if(turn||results.length)return;players.splice(i,1);syncPlayers()};el.append(b);$('players').append(el)});$('count').textContent='참가자 '+players.length+'명';$('startBtn').disabled=players.length<2}
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('playerName').value.trim();if(!n)return;if(players.some(x=>x===n)){alert('같은 이름이 이미 있어요.');return}players.push(n);$('playerName').value='';syncPlayers()});
+$('clearPlayers').onclick=()=>{if(results.length||turn)return;players=[];syncPlayers()};
+function setTurn(){ $('turnLabel').textContent=(turn+1)+'번째 차례 · '+players[turn];$('progress').textContent=turn+' / '+players.length;$('resultline').textContent='';$('hint').textContent='컵을 흔들고 주사위를 굴려 보세요.';$('rollBtn').classList.remove('hidden');$('nextBtn').classList.add('hidden');$('finalBtn').classList.add('hidden');$('cup').classList.remove('pour','shake')}
+$('startBtn').onclick=()=>{if(players.length<2)return;results=[];turn=0;$('scorePanel').classList.add('hidden');$('startBtn').classList.add('hidden');setTurn()};
+$('rollBtn').onclick=async()=>{if(rolling)return;rolling=true;$('rollBtn').disabled=true;$('hint').textContent='컵 안에서 주사위를 흔드는 중...';$('cup').classList.add('shake');await new Promise(r=>setTimeout(r,1150));$('cup').classList.remove('shake');$('cup').classList.add('pour');addDice();await new Promise(r=>setTimeout(r,1800));let stable=0,last=items.map(o=>o.body.position.y);for(let t=0;t<360&&stable<24;t++){await new Promise(r=>setTimeout(r,16));const now=items.map(o=>o.body.position.y);if(now.every((v,i)=>Math.abs(v-last[i])<.003)&&items.every(o=>o.body.velocity.length()<.18&&o.body.angularVelocity.length()<.3))stable++;else stable=0;last=now}items.forEach(o=>{o.body.velocity.set(0,0,0);o.body.angularVelocity.set(0,0,0);o.body.sleep()});const nums=items.map(o=>topNumber(o.body));const sum=nums.reduce((a,b)=>a+b,0);results.push({name:players[turn],nums,sum});$('resultline').textContent=nums.join(' + ')+' = '+sum+'점';$('hint').textContent='주사위가 멈췄어요. 점수를 확인하세요.';$('rollBtn').classList.add('hidden');if(turn<players.length-1)$('nextBtn').classList.remove('hidden');else $('finalBtn').classList.remove('hidden');rolling=false};
+$('nextBtn').onclick=()=>{turn++;items.forEach(o=>{scene.remove(o.mesh);world.removeBody(o.body)});items=[];setTurn()};
+$('finalBtn').onclick=()=>{const sorted=[...results].sort((a,b)=>a.sum-b.sum);const min=sorted[0].sum;const winners=sorted.filter(x=>x.sum===min);$('scores').innerHTML='';sorted.forEach((r,i)=>{const el=document.createElement('div');el.className='score'+(r.sum===min?' winner':'');const left=document.createElement('span');left.textContent=(i+1)+'. '+r.name;const right=document.createElement('strong');right.textContent=r.nums.join(' + ')+' = '+r.sum+'점';el.append(left,right);$('scores').append(el)});$('winner').textContent=winners.length>1?'동점! '+winners.map(x=>x.name).join(', ')+' · 재대결 대상': '오늘 커피 당번은 '+winners[0].name+'!';$('winner').classList.remove('hidden');$('scorePanel').classList.remove('hidden');$('rollBtn').classList.add('hidden');$('finalBtn').classList.add('hidden');$('nextBtn').classList.add('hidden');$('turnLabel').textContent='게임 종료';$('hint').textContent='가장 낮은 점수가 나온 참가자가 커피를 삽니다.'};
+$('againBtn').onclick=()=>{results=[];turn=0;items.forEach(o=>{scene.remove(o.mesh);world.removeBody(o.body)});items=[];$('scorePanel').classList.add('hidden');$('winner').classList.add('hidden');$('startBtn').classList.remove('hidden');$('turnLabel').textContent='게임을 시작해 주세요';$('progress').textContent='0 / '+players.length;$('resultline').textContent='';$('hint').textContent='게임 시작을 눌러 주세요.';$('cup').classList.remove('pour');$('rollBtn').classList.add('hidden')};
+init3D();syncPlayers();
+</script></body></html>

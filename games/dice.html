@@ -67,18 +67,18 @@ function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.client
 function faceTexture(n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fffaf3';x.fillRect(0,0,256,256);x.fillStyle='#713541';x.font='bold 150px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),128,132);return new THREE.CanvasTexture(c)}
 function addDice(){
  items.forEach(o=>{o.mesh.parent?.remove(o.mesh);scene.remove(o.mesh);if(o.body.world)world.removeBody(o.body)});items=[];
- const geo=new RoundedBoxGeometry(.62,.62,.62,4,.075);
+ const geo=new RoundedBoxGeometry(.46,.46,.46,4,.06);
  for(let i=0;i<3;i++){
   const mats=[1,2,3,4,5,6].map(faceTexture);
   const mesh=new THREE.Mesh(geo,mats);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
-  const body=new CANNON.Body({mass:1.25,material:window.diceMat,shape:new CANNON.Box(new CANNON.Vec3(.31,.31,.31)),linearDamping:.22,angularDamping:.22});
-  body.position.set((Math.random()-.5)*.12,.48+i*.76,(Math.random()-.5)*.12);body.quaternion.setFromEuler(Math.random()*5,Math.random()*5,Math.random()*5);
+  const body=new CANNON.Body({mass:1.25,material:window.diceMat,shape:new CANNON.Box(new CANNON.Vec3(.23,.23,.23)),linearDamping:.22,angularDamping:.22});
+  body.position.set((Math.random()-.5)*.06,1.48+i*.57,(Math.random()-.5)*.06);body.quaternion.setFromEuler(Math.random()*5,Math.random()*5,Math.random()*5);
   body.velocity.set(0,0,0);body.angularVelocity.set(0,0,0);mesh.position.set(body.position.x,body.position.y,body.position.z);mesh.quaternion.copy(body.quaternion);cupGroup.add(mesh);items.push({mesh,body});
  }
 }
 function animate(){raf=requestAnimationFrame(animate);if(world){world.step(1/60);for(const o of items){if(o.body.world){o.mesh.position.copy(o.body.position);o.mesh.quaternion.copy(o.body.quaternion)}}}renderer.render(scene,camera)}
 function animateCupShake(){return new Promise(resolve=>{const start=performance.now(),duration=1150;function frame(now){const t=Math.min(1,(now-start)/duration),fade=1-t*.35;cupGroup.rotation.z=Math.sin(t*Math.PI*12)*.055*fade;cupGroup.rotation.x=Math.PI+Math.cos(t*Math.PI*12)*.025*fade;cupGroup.position.y=3.13+Math.abs(Math.sin(t*Math.PI*12))*.008;if(t<1)requestAnimationFrame(frame);else{cupGroup.rotation.set(Math.PI,0,0);cupGroup.position.y=3.13;resolve()}}requestAnimationFrame(frame)})}
-function liftCup(){return new Promise(resolve=>{const start=performance.now(),duration=760,from=cupGroup.position.y;let released=false;function frame(now){const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);cupGroup.position.y=from+ease*2.65;cupGroup.rotation.z=-ease*.06;if(!released&&t>=.12){released=true;items.forEach((o,i)=>{const p=new THREE.Vector3(),q=new THREE.Quaternion();o.mesh.getWorldPosition(p);o.mesh.getWorldQuaternion(q);scene.add(o.mesh);o.mesh.position.copy(p);o.mesh.quaternion.copy(q);o.body.position.set(p.x,p.y,p.z);o.body.quaternion.set(q.x,q.y,q.z,q.w);world.addBody(o.body);o.body.velocity.set((Math.random()-.5)*1.8,-.8-Math.random()*.5,(Math.random()-.5)*1.8);o.body.angularVelocity.set((Math.random()-.5)*10,(Math.random()-.5)*10,(Math.random()-.5)*10)})}if(t<1)requestAnimationFrame(frame);else{cupGroup.visible=false;resolve()}}requestAnimationFrame(frame)})}
+function liftCup(){return new Promise(resolve=>{const start=performance.now(),duration=760,from=cupGroup.position.y;const releaseOrder=[2,1,0],releaseAt=[.04,.10,.16];let released=0;function frame(now){const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);cupGroup.position.y=from+ease*2.65;cupGroup.rotation.z=-ease*.06;while(released<3&&t>=releaseAt[released]){const i=releaseOrder[released],o=items[i],p=new THREE.Vector3(),q=new THREE.Quaternion();o.mesh.getWorldPosition(p);o.mesh.getWorldQuaternion(q);scene.add(o.mesh);o.mesh.position.copy(p);o.mesh.quaternion.copy(q);o.body.position.set(p.x,p.y,p.z);o.body.quaternion.set(q.x,q.y,q.z,q.w);world.addBody(o.body);o.body.velocity.set((Math.random()-.5)*1.8,9.5+Math.random()*1.5,(Math.random()-.5)*1.8);o.body.angularVelocity.set((Math.random()-.5)*11,(Math.random()-.5)*11,(Math.random()-.5)*11);released++;}if(t<1)requestAnimationFrame(frame);else{cupGroup.visible=false;resolve()}}requestAnimationFrame(frame)})}
 function resetCup(){cupGroup.visible=true;cupGroup.position.set(0,3.13,0);cupGroup.rotation.set(Math.PI,0,0)}
 function topNumber(body){
  const up=new CANNON.Vec3(0,1,0);let best=-1,dot=-99;

@@ -66,19 +66,59 @@ function init3D(){
 function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 function faceTexture(n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fffaf3';x.fillRect(0,0,256,256);x.fillStyle='#713541';x.font='bold 150px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),128,132);return new THREE.CanvasTexture(c)}
 function addDice(){
- items.forEach(o=>{o.mesh.parent?.remove(o.mesh);scene.remove(o.mesh);if(o.body.world)world.removeBody(o.body)});items=[];
+ items.forEach(o=>{scene.remove(o.mesh);if(o.body.world)world.removeBody(o.body)});items=[];
  const geo=new RoundedBoxGeometry(.46,.46,.46,4,.06);
+ const worldY=[1.65,1.08,.51];
  for(let i=0;i<3;i++){
   const mats=[1,2,3,4,5,6].map(faceTexture);
-  const mesh=new THREE.Mesh(geo,mats);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+  const mesh=new THREE.Mesh(geo,mats);mesh.castShadow=true;mesh.receiveShadow=true;
+  const x=(Math.random()-.5)*.08,z=(Math.random()-.5)*.08;
   const body=new CANNON.Body({mass:1.25,material:window.diceMat,shape:new CANNON.Box(new CANNON.Vec3(.23,.23,.23)),linearDamping:.22,angularDamping:.22});
-  body.position.set((Math.random()-.5)*.06,1.48+i*.57,(Math.random()-.5)*.06);body.quaternion.setFromEuler(Math.random()*5,Math.random()*5,Math.random()*5);
-  body.velocity.set(0,0,0);body.angularVelocity.set(0,0,0);mesh.position.set(body.position.x,body.position.y,body.position.z);mesh.quaternion.copy(body.quaternion);cupGroup.add(mesh);items.push({mesh,body});
+  body.position.set(x,worldY[i],z);body.quaternion.setFromEuler(Math.random()*5,Math.random()*5,Math.random()*5);
+  body.velocity.set(0,0,0);body.angularVelocity.set(0,0,0);
+  mesh.position.set(x,worldY[i],z);mesh.quaternion.set(body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w);
+  scene.add(mesh);items.push({mesh,body});
  }
 }
 function animate(){raf=requestAnimationFrame(animate);if(world){world.step(1/60);for(const o of items){if(o.body.world){o.mesh.position.copy(o.body.position);o.mesh.quaternion.copy(o.body.quaternion)}}}renderer.render(scene,camera)}
 function animateCupShake(){return new Promise(resolve=>{const start=performance.now(),duration=1150;function frame(now){const t=Math.min(1,(now-start)/duration),fade=1-t*.35;cupGroup.rotation.z=Math.sin(t*Math.PI*12)*.055*fade;cupGroup.rotation.x=Math.PI+Math.cos(t*Math.PI*12)*.025*fade;cupGroup.position.y=3.13+Math.abs(Math.sin(t*Math.PI*12))*.008;if(t<1)requestAnimationFrame(frame);else{cupGroup.rotation.set(Math.PI,0,0);cupGroup.position.y=3.13;resolve()}}requestAnimationFrame(frame)})}
-function liftCup(){return new Promise(resolve=>{const start=performance.now(),duration=1050,from=cupGroup.position.y;const dice=items.map((o,i)=>{const pos=new THREE.Vector3(),quat=new THREE.Quaternion();o.mesh.getWorldPosition(pos);o.mesh.getWorldQuaternion(quat);scene.attach(o.mesh);o.mesh.position.copy(pos);o.mesh.quaternion.copy(quat);const targetX=(i-1)*1.25+(Math.random()-.5)*.18;const targetZ=.65+(Math.random()-.5)*.5;const targetQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI));return {o,startPos:pos,startQuat:quat,endPos:new THREE.Vector3(targetX,.42,targetZ),endQuat:targetQ};});function frame(now){const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);cupGroup.position.y=from+ease*2.9;cupGroup.rotation.z=-ease*.045;for(let i=0;i<dice.length;i++){const d=dice[i],p=ease,arc=Math.sin(t*Math.PI);d.o.mesh.position.lerpVectors(d.startPos,d.endPos,p);d.o.mesh.position.x+=arc*(i-1)*.22;d.o.mesh.position.z+=arc*.32;d.o.mesh.quaternion.copy(d.startQuat).slerp(d.endQuat,p);}if(t<1){requestAnimationFrame(frame);return;}for(const d of dice){const b=d.o.body;b.position.set(d.o.mesh.position.x,d.o.mesh.position.y,d.o.mesh.position.z);b.quaternion.set(d.o.mesh.quaternion.x,d.o.mesh.quaternion.y,d.o.mesh.quaternion.z,d.o.mesh.quaternion.w);b.velocity.set((Math.random()-.5)*1.5,0,(Math.random()-.5)*2.2);b.angularVelocity.set((Math.random()-.5)*9,(Math.random()-.5)*9,(Math.random()-.5)*9);world.addBody(b);}cupGroup.visible=false;resolve();}requestAnimationFrame(frame);})}
+function liftCup(){return new Promise(resolve=>{
+ const start=performance.now(),duration=1250,from=cupGroup.position.y;
+ const dice=items.map((o,i)=>{
+  const startPos=o.mesh.position.clone(),startQuat=o.mesh.quaternion.clone();
+  const endX=(i-1)*1.35+(Math.random()-.5)*.18,endZ=.75+(Math.random()-.5)*.35;
+  const endQuat=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI));
+  const openAt=Math.min(.78,Math.max(.12,(startPos.y+.38-.05)/2.9));
+  return {o,startPos,startQuat,endX,endZ,endQuat,openAt};
+ });
+ function frame(now){
+  const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
+  cupGroup.position.y=from+ease*2.9;
+  cupGroup.rotation.z=-ease*.045;
+  for(const d of dice){
+   const p=Math.max(0,Math.min(1,(ease-d.openAt)/(1-d.openAt)));
+   const arc=Math.sin(p*Math.PI);
+   d.o.mesh.position.set(
+    THREE.MathUtils.lerp(d.startPos.x,d.endX,p),
+    THREE.MathUtils.lerp(d.startPos.y,.45,p)+arc*.42,
+    THREE.MathUtils.lerp(d.startPos.z,d.endZ,p)
+   );
+   d.o.mesh.quaternion.copy(d.startQuat).slerp(d.endQuat,p);
+  }
+  if(t<1){requestAnimationFrame(frame);return;}
+  for(const d of dice){
+   const b=d.o.body;
+   b.position.set(d.o.mesh.position.x,d.o.mesh.position.y,d.o.mesh.position.z);
+   b.quaternion.set(d.o.mesh.quaternion.x,d.o.mesh.quaternion.y,d.o.mesh.quaternion.z,d.o.mesh.quaternion.w);
+   b.velocity.set((Math.random()-.5)*2.4,.8,(Math.random()-.5)*2.8);
+   b.angularVelocity.set((Math.random()-.5)*12,(Math.random()-.5)*12,(Math.random()-.5)*12);
+   world.addBody(b);
+  }
+  cupGroup.visible=false;
+  resolve();
+ }
+ requestAnimationFrame(frame);
+})}
 function resetCup(){cupGroup.visible=true;cupGroup.position.set(0,3.13,0);cupGroup.rotation.set(Math.PI,0,0)}
 function topNumber(body){
  const up=new CANNON.Vec3(0,1,0);let best=-1,dot=-99;

@@ -61,9 +61,9 @@ button:not(:disabled):active{transform:scale(.98)}
 .box-text{font-size:16px;font-weight:950;fill:var(--wine);text-anchor:middle;dominant-baseline:middle}
 .box-text.lose{fill:#746967}
 .lane-name{font-size:14px;font-weight:800;fill:var(--ink);text-anchor:middle}
-.route{fill:none;stroke:#a95d67;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
-.route.win{stroke:var(--gold)}
-.route.done{opacity:.28;stroke-width:4}
+/* The route is used only as invisible geometry for animation; never draw a glowing trail behind the climber. */
+.route{fill:none;stroke:transparent;stroke-width:1;opacity:0;pointer-events:none}
+.route.win,.route.done{opacity:0}
 .climber{pointer-events:none;filter:drop-shadow(0 3px 2px #38252a44)}
 .climber-head{fill:#f1c69f;stroke:#fff9f0;stroke-width:1.8}
 .climber-hair{fill:#49302b}
@@ -258,17 +258,21 @@ function drawBoard(){
    svg.append(svgEl('path',{d:`M ${gx} ${s.top+28+k*11} q 2 34 -1 68 t 1 70 t -1 68`,class:'rail-grain'}));
   }
  }
- // Each crosspiece is a thick rounded wooden rung, seated into the uprights and fixed with visible bolts.
- s.rungs.forEach((row,r)=>row.forEach(col=>{
-  const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),y=s.yRows[r],h=13,rx=Math.min(5,h/2);
-  svg.append(svgEl('rect',{x:x1-1,y:y-h/2+4,width:x2-x1+2,height:h,rx,class:'rung-shadow'}));
-  svg.append(svgEl('rect',{x:x1-2,y:y-h/2,width:x2-x1+4,height:h,rx,class:'rung'}));
-  svg.append(svgEl('path',{d:`M ${x1+5} ${y-h/2+2} L ${x2-5} ${y-h/2+2}`,class:'rung-highlight'}));
-  [x1+2,x2-2].forEach(bx=>{
-   svg.append(svgEl('circle',{cx:bx,cy:y,r:3.1,class:'rung-bolt'}));
-   svg.append(svgEl('path',{d:`M ${bx-1.4} ${y} l 2.8 0`,class:'rung-bolt-slot'}));
-  });
- }));
+ // Continuous, evenly spaced timber steps: a climber always has a real-looking place to put a foot.
+ // The random connectors still determine the route in the game logic, but are not drawn as a trail.
+ s.yRows.forEach((y,r)=>{
+  for(let col=0;col<people-1;col++){
+   const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),h=15,rx=5;
+   svg.append(svgEl('rect',{x:x1-1,y:y-h/2+5,width:x2-x1+2,height:h,rx,class:'rung-shadow'}));
+   svg.append(svgEl('rect',{x:x1-2,y:y-h/2,width:x2-x1+4,height:h,rx,class:'rung'}));
+   svg.append(svgEl('path',{d:`M ${x1+6} ${y-h/2+2} L ${x2-6} ${y-h/2+2}`,class:'rung-highlight'}));
+   // Recessed fixing points at both ends make each step look attached to the timber sides.
+   [x1+2,x2-2].forEach(bx=>{
+    svg.append(svgEl('circle',{cx:bx,cy:y,r:3.1,class:'rung-bolt'}));
+    svg.append(svgEl('path',{d:`M ${bx-1.4} ${y} l 2.8 0`,class:'rung-bolt-slot'}));
+   });
+  }
+ });
  // Player names and a small person waiting at each starting point.
  for(let i=0;i<people;i++){
   const x=s.left+s.step*i;
@@ -294,10 +298,10 @@ function animateCurrent(){
  // Hide the waiting character as soon as this participant starts climbing.
  const waitingPerson=$('startPerson'+turn);
  if(waitingPerson) waitingPerson.style.visibility='hidden';
- const path=svgEl('path',{d:p.d,class:'route'+(win?' win':'')});
+ const path=svgEl('path',{d:p.d,class:'route'});
+ // Keep only invisible geometry to calculate the climber's position; no drawn line follows behind them.
  $('ladderSvg').append(path);
  const length=path.getTotalLength();
- path.style.strokeDasharray=length;path.style.strokeDashoffset=length;
  const person=makeClimber(0,0,'movingClimber');
  $('ladderSvg').append(person);
  const start=path.getPointAtLength(0);
@@ -308,7 +312,6 @@ function animateCurrent(){
  function climb(now){
   const t=Math.min(1,(now-begin)/duration),eased=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const distance=length*eased,point=path.getPointAtLength(distance);
-  path.style.strokeDashoffset=String(length-distance);
   person.setAttribute('transform','translate('+point.x+' '+(point.y-2)+')');
   setClimberPose(person,distance);
   if(t<1){requestAnimationFrame(climb);return;}
@@ -316,7 +319,6 @@ function animateCurrent(){
   box.classList.add(win?'open-win':'open-lose');lid.classList.add('open');
   boxText.textContent=win?'당첨':'꽝';
   if(!win)boxText.classList.add('lose');
-  path.classList.add('done');
   results.push({name:names[turn],win,end:p.end});
   $('progress').textContent=(turn+1)+' / '+people+'명';
   $('turnLabel').textContent=names[turn]+'님의 결과';

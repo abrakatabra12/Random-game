@@ -64,13 +64,32 @@ function init3D(){
  window.diceMat=mat;resize();window.addEventListener('resize',resize);animate();
 }
 function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-function faceTexture(n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fffaf3';x.fillRect(0,0,256,256);x.fillStyle='#713541';x.font='bold 150px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),128,132);return new THREE.CanvasTexture(c)}
+function faceTexture(n){
+ const c=document.createElement('canvas');c.width=c.height=256;
+ const x=c.getContext('2d');
+ x.fillStyle='#fffaf0';x.fillRect(0,0,256,256);
+ const layouts={
+  1:[[128,128]],
+  2:[[76,76],[180,180]],
+  3:[[76,76],[128,128],[180,180]],
+  4:[[76,76],[180,76],[76,180],[180,180]],
+  5:[[76,76],[180,76],[128,128],[76,180],[180,180]],
+  6:[[76,64],[180,64],[76,128],[180,128],[76,192],[180,192]]
+ };
+ for(const [px,py] of layouts[n]){
+  const g=x.createRadialGradient(px-5,py-6,2,px,py,20);
+  g.addColorStop(0,'#3e3634');g.addColorStop(.72,'#211d1d');g.addColorStop(1,'#090909');
+  x.beginPath();x.arc(px,py,19,0,Math.PI*2);x.fillStyle=g;x.fill();
+ }
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.34,metalness:0});
+}
 function addDice(){
- items.forEach(o=>{scene.remove(o.mesh);if(o.body.world)world.removeBody(o.body)});items=[];
+ items.forEach(o=>{scene.remove(o.mesh);if(o.body.world)world.removeBody(o.body);if(Array.isArray(o.mesh.material))o.mesh.material.forEach(m=>{m.map?.dispose();m.dispose()})});items=[];
  const geo=new RoundedBoxGeometry(.46,.46,.46,4,.06);
  const worldY=[1.65,1.08,.51];
  for(let i=0;i<3;i++){
-  const mats=[1,2,3,4,5,6].map(faceTexture);
+  const mats=[1,6,2,5,3,4].map(faceTexture);
   const mesh=new THREE.Mesh(geo,mats);mesh.castShadow=true;mesh.receiveShadow=true;
   const x=(Math.random()-.5)*.08,z=(Math.random()-.5)*.08;
   const body=new CANNON.Body({mass:1.25,material:window.diceMat,shape:new CANNON.Box(new CANNON.Vec3(.23,.23,.23)),linearDamping:.22,angularDamping:.22});

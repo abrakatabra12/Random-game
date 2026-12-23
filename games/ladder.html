@@ -245,32 +245,31 @@ function drawBoard(){
   svg.append(svgEl('rect',{x:x-4,y:boxY+13,width:8,height:boxH-14,class:'box-ribbon'}));
   svg.append(svgEl('text',{x,y:boxY+49,class:'box-text',id:'boxText'+i},'?'));
  }
- // Build each upright from a solid timber plank with a dark side edge, face grain and bevel highlight.
+ // Each participant gets an individual physical-looking ladder: two side rails and evenly spaced footholds.
  for(let i=0;i<people;i++){
-  const x=s.left+s.step*i,railW=Math.max(17,Math.min(23,s.step*.22));
-  svg.append(svgEl('rect',{x:x-railW/2+4,y:s.top+5,width:railW,height:s.bottom-s.top,rx:5,class:'rail-shadow'}));
-  svg.append(svgEl('rect',{x:x-railW/2,y:s.top,width:railW,height:s.bottom-s.top,rx:5,class:'rail'}));
-  svg.append(svgEl('path',{d:`M ${x-railW*.22} ${s.top+9} L ${x-railW*.22} ${s.bottom-9}`,class:'rail-highlight'}));
-  svg.append(svgEl('path',{d:`M ${x+railW*.34} ${s.top+7} L ${x+railW*.34} ${s.bottom-7}`,class:'rail-edge'}));
-  // Subtle flowing grain lines on the timber face.
-  for(let k=0;k<3;k++){
-   const gx=x-railW*.12+(k-1)*3.2;
-   svg.append(svgEl('path',{d:`M ${gx} ${s.top+28+k*11} q 2 34 -1 68 t 1 70 t -1 68`,class:'rail-grain'}));
+  const x=s.left+s.step*i,railGap=Math.max(25,Math.min(34,s.step*.42)),railW=9;
+  for(const side of [-1,1]){
+   const rx=x+side*railGap/2;
+   svg.append(svgEl('rect',{x:rx-railW/2+3,y:s.top+5,width:railW,height:s.bottom-s.top,rx:3,class:'rail-shadow'}));
+   svg.append(svgEl('rect',{x:rx-railW/2,y:s.top,width:railW,height:s.bottom-s.top,rx:3,class:'rail'}));
+   svg.append(svgEl('path',{d:`M ${rx-railW*.2} ${s.top+8} L ${rx-railW*.2} ${s.bottom-8}`,class:'rail-highlight'}));
+   svg.append(svgEl('path',{d:`M ${rx+railW*.3} ${s.top+8} L ${rx+railW*.3} ${s.bottom-8}`,class:'rail-edge'}));
   }
+  s.yRows.forEach(y=>{
+   const x1=x-railGap/2+2,x2=x+railGap/2-2,h=8;
+   svg.append(svgEl('rect',{x:x1,y:y-h/2+3,width:x2-x1,height:h,rx:3,class:'rung-shadow'}));
+   svg.append(svgEl('rect',{x:x1,y:y-h/2,width:x2-x1,height:h,rx:3,class:'rung'}));
+   svg.append(svgEl('path',{d:`M ${x1+3} ${y-h/2+1.5} L ${x2-3} ${y-h/2+1.5}`,class:'rung-highlight'}));
+  });
  }
- // Draw only the randomized crossbars used by the ladder-game routes.
- // This preserves the familiar separate vertical lanes instead of turning the whole board into one giant ladder.
+ // Separate random bridges connect neighboring ladders only at selected route rows.
  s.yRows.forEach((y,r)=>{
   s.rungs[r].forEach(col=>{
-   const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),h=15,rx=5;
-   svg.append(svgEl('rect',{x:x1-1,y:y-h/2+5,width:x2-x1+2,height:h,rx,class:'rung-shadow'}));
-   svg.append(svgEl('rect',{x:x1-2,y:y-h/2,width:x2-x1+4,height:h,rx,class:'rung'}));
-   svg.append(svgEl('path',{d:`M ${x1+6} ${y-h/2+2} L ${x2-6} ${y-h/2+2}`,class:'rung-highlight'}));
-   // Fixing points show where each crossbar meets its neighboring lane.
-   [x1+2,x2-2].forEach(bx=>{
-    svg.append(svgEl('circle',{cx:bx,cy:y,r:3.1,class:'rung-bolt'}));
-    svg.append(svgEl('path',{d:`M ${bx-1.4} ${y} l 2.8 0`,class:'rung-bolt-slot'}));
-   });
+   const gap=Math.max(25,Math.min(34,s.step*.42));
+   const x1=s.left+s.step*col+gap/2,x2=s.left+s.step*(col+1)-gap/2,h=11;
+   svg.append(svgEl('rect',{x:x1-1,y:y-h/2+4,width:x2-x1+2,height:h,rx:4,class:'rung-shadow'}));
+   svg.append(svgEl('rect',{x:x1-1,y:y-h/2,width:x2-x1+2,height:h,rx:4,class:'rung'}));
+   svg.append(svgEl('path',{d:`M ${x1+5} ${y-h/2+2} L ${x2-5} ${y-h/2+2}`,class:'rung-highlight'}));
   });
  });
  // Player names and a small person waiting at each starting point.

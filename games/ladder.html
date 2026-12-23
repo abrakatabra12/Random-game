@@ -40,12 +40,18 @@ button:not(:disabled):active{transform:scale(.98)}
 .game-status strong{color:var(--wine)}
 .board-wrap{width:100%;overflow-x:auto;border-radius:17px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 78%);padding:12px 8px}
 #ladderSvg{display:block;width:100%;min-width:600px;height:auto;overflow:visible}
-.rail-shadow{stroke:#59352e;stroke-width:19;stroke-linecap:round;opacity:.24}
-.rail{stroke:url(#woodRail);stroke-width:15;stroke-linecap:round}
-.rail-highlight{stroke:#f2c9a0;stroke-width:2.5;stroke-linecap:round;opacity:.72}
-.rung-shadow{stroke:#59352e;stroke-width:15;stroke-linecap:round;opacity:.22}
-.rung{stroke:url(#woodRung);stroke-width:11;stroke-linecap:round}
-.rung-highlight{stroke:#f7d9b4;stroke-width:2;stroke-linecap:round;opacity:.7}
+/* Solid timber, bevels and grain make the ladder read as built wooden equipment. */
+.rail-shadow{fill:#4f3027;opacity:.26}
+.rail{fill:url(#woodRail);stroke:#70432f;stroke-width:1.5}
+.rail-highlight{fill:none;stroke:#f3c99a;stroke-width:2.2;stroke-linecap:round;opacity:.8}
+.rail-edge{fill:none;stroke:#603b2b;stroke-width:1.2;opacity:.55}
+.rail-grain{fill:none;stroke:#75462f;stroke-width:1.1;opacity:.34}
+.rung-shadow{fill:#4f3027;opacity:.3}
+.rung{fill:url(#woodRung);stroke:#815337;stroke-width:1.2}
+.rung-highlight{fill:none;stroke:#f8dcb8;stroke-width:2;stroke-linecap:round;opacity:.78}
+.rung-end{fill:#d5a16c;stroke:#70472f;stroke-width:1}
+.rung-bolt{fill:#d9c3a0;stroke:#70513b;stroke-width:1}
+.rung-bolt-slot{stroke:#76583e;stroke-width:1;stroke-linecap:round}
 .top-box{fill:#fffdfa;stroke:#b98b7d;stroke-width:2.5;rx:8}
 .top-box.open-win{fill:#fff2d8;stroke:var(--gold);stroke-width:3}
 .top-box.open-lose{fill:#f0e9e4;stroke:#a99a96;stroke-width:3}
@@ -227,8 +233,8 @@ function setClimberPose(person,distance){
 function drawBoard(){
  const s=ladder,svg=$('ladderSvg');svg.innerHTML='';svg.setAttribute('viewBox','0 0 '+s.width+' 590');svg.style.width=s.width>900?s.width+'px':'100%';
  const defs=svgEl('defs');
- const railGrad=svgEl('linearGradient',{id:'woodRail',x1:'0',y1:'0',x2:'1',y2:'0'});railGrad.append(svgEl('stop',{offset:'0%','stop-color':'#704331'}),svgEl('stop',{offset:'35%','stop-color':'#b77a4e'}),svgEl('stop',{offset:'62%','stop-color':'#d39a65'}),svgEl('stop',{offset:'100%','stop-color':'#815039'}));
- const rungGrad=svgEl('linearGradient',{id:'woodRung',x1:'0',y1:'0',x2:'0',y2:'1'});rungGrad.append(svgEl('stop',{offset:'0%','stop-color':'#e8bd8e'}),svgEl('stop',{offset:'45%','stop-color':'#bd8454'}),svgEl('stop',{offset:'100%','stop-color':'#875638'}));
+ const railGrad=svgEl('linearGradient',{id:'woodRail',x1:'0',y1:'0',x2:'1',y2:'0'});railGrad.append(svgEl('stop',{offset:'0%','stop-color':'#65402e'}),svgEl('stop',{offset:'18%','stop-color':'#9b6240'}),svgEl('stop',{offset:'42%','stop-color':'#d09a65'}),svgEl('stop',{offset:'68%','stop-color':'#b77b4e'}),svgEl('stop',{offset:'100%','stop-color':'#70432f'}));
+ const rungGrad=svgEl('linearGradient',{id:'woodRung',x1:'0',y1:'0',x2:'0',y2:'1'});rungGrad.append(svgEl('stop',{offset:'0%','stop-color':'#f0c995'}),svgEl('stop',{offset:'28%','stop-color':'#d49a62'}),svgEl('stop',{offset:'72%','stop-color':'#a96e43'}),svgEl('stop',{offset:'100%','stop-color':'#77482f'}));
  defs.append(railGrad,rungGrad);svg.append(defs);
  // Large, visible prize boxes above each ladder lane.
  const boxW=Math.min(72,s.step*.78),boxH=66,boxY=15;
@@ -239,18 +245,29 @@ function drawBoard(){
   svg.append(svgEl('rect',{x:x-4,y:boxY+13,width:8,height:boxH-14,class:'box-ribbon'}));
   svg.append(svgEl('text',{x,y:boxY+49,class:'box-text',id:'boxText'+i},'?'));
  }
- // Wooden-looking side rails, with shaded edges and rounded cross-rungs.
+ // Build each upright from a solid timber plank with a dark side edge, face grain and bevel highlight.
  for(let i=0;i<people;i++){
-  const x=s.left+s.step*i;
-  svg.append(svgEl('line',{x1:x+2,y1:s.top+2,x2:x+2,y2:s.bottom+2,class:'rail-shadow'}));
-  svg.append(svgEl('line',{x1:x,y1:s.top,x2:x,y2:s.bottom,class:'rail'}));
-  svg.append(svgEl('line',{x1:x-3,y1:s.top+5,x2:x-3,y2:s.bottom-5,class:'rail-highlight'}));
+  const x=s.left+s.step*i,railW=Math.max(17,Math.min(23,s.step*.22));
+  svg.append(svgEl('rect',{x:x-railW/2+4,y:s.top+5,width:railW,height:s.bottom-s.top,rx:5,class:'rail-shadow'}));
+  svg.append(svgEl('rect',{x:x-railW/2,y:s.top,width:railW,height:s.bottom-s.top,rx:5,class:'rail'}));
+  svg.append(svgEl('path',{d:`M ${x-railW*.22} ${s.top+9} L ${x-railW*.22} ${s.bottom-9}`,class:'rail-highlight'}));
+  svg.append(svgEl('path',{d:`M ${x+railW*.34} ${s.top+7} L ${x+railW*.34} ${s.bottom-7}`,class:'rail-edge'}));
+  // Subtle flowing grain lines on the timber face.
+  for(let k=0;k<3;k++){
+   const gx=x-railW*.12+(k-1)*3.2;
+   svg.append(svgEl('path',{d:`M ${gx} ${s.top+28+k*11} q 2 34 -1 68 t 1 70 t -1 68`,class:'rail-grain'}));
+  }
  }
+ // Each crosspiece is a thick rounded wooden rung, seated into the uprights and fixed with visible bolts.
  s.rungs.forEach((row,r)=>row.forEach(col=>{
-  const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),y=s.yRows[r];
-  svg.append(svgEl('line',{x1,y1:y+3,x2,y2:y+3,class:'rung-shadow'}));
-  svg.append(svgEl('line',{x1,y1:y,x2,y2:y,class:'rung'}));
-  svg.append(svgEl('line',{x1,y1:y-2,x2,y2:y-2,class:'rung-highlight'}));
+  const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),y=s.yRows[r],h=13,rx=Math.min(5,h/2);
+  svg.append(svgEl('rect',{x:x1-1,y:y-h/2+4,width:x2-x1+2,height:h,rx,class:'rung-shadow'}));
+  svg.append(svgEl('rect',{x:x1-2,y:y-h/2,width:x2-x1+4,height:h,rx,class:'rung'}));
+  svg.append(svgEl('path',{d:`M ${x1+5} ${y-h/2+2} L ${x2-5} ${y-h/2+2}`,class:'rung-highlight'}));
+  [x1+2,x2-2].forEach(bx=>{
+   svg.append(svgEl('circle',{cx:bx,cy:y,r:3.1,class:'rung-bolt'}));
+   svg.append(svgEl('path',{d:`M ${bx-1.4} ${y} l 2.8 0`,class:'rung-bolt-slot'}));
+  });
  }));
  // Player names and a small person waiting at each starting point.
  for(let i=0;i<people;i++){

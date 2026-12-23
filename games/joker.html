@@ -163,7 +163,7 @@ function drawCard(index){
  if(!started||ended||pendingNext||deck[index].drawn)return;
  const card=deck[index];card.drawn=true;renderDeck();
  if(card.joker){
-  ended=true;winner=players[turn];
+  ended=true;renderDeck();winner=players[turn];
   $('turnLabel').textContent='게임 종료';
   setMessage('🎉 <strong>'+escapeHtml(winner)+'</strong>님이 조커를 뽑았어요!<br>이번 게임의 당첨자입니다.',true);
   $('nextBtn').classList.add('hidden');$('againBtn').classList.remove('hidden');

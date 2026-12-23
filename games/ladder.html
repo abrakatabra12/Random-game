@@ -254,6 +254,9 @@ function animateCurrent(){
  if(!ladder||animating||turn>=people)return;
  animating=true;$('nextBtn').disabled=true;
  const p=ladder.paths[turn],win=ladder.winningStarts.has(turn);
+ // Hide the waiting character as soon as this participant starts climbing.
+ const waitingPerson=$('startPerson'+turn);
+ if(waitingPerson) waitingPerson.style.visibility='hidden';
  const path=svgEl('path',{d:p.d,class:'route'+(win?' win':'')});
  $('ladderSvg').append(path);
  const length=path.getTotalLength();

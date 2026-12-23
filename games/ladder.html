@@ -62,8 +62,8 @@ button:not(:disabled):active{transform:scale(.98)}
 .box-text.lose{fill:#746967}
 .lane-name{font-size:14px;font-weight:800;fill:var(--ink);text-anchor:middle}
 /* The route is used only as invisible geometry for animation; never draw a glowing trail behind the climber. */
-.route{fill:none;stroke:transparent;stroke-width:1;opacity:0;pointer-events:none}
-.route.win,.route.done{opacity:0}
+.route{fill:none;stroke:none;stroke-width:0;opacity:0;visibility:hidden;pointer-events:none}
+.route.win,.route.done{opacity:0;visibility:hidden}
 .climber{pointer-events:none;filter:drop-shadow(0 3px 2px #38252a44)}
 .climber-head{fill:#f1c69f;stroke:#fff9f0;stroke-width:1.8}
 .climber-hair{fill:#49302b}
@@ -258,20 +258,20 @@ function drawBoard(){
    svg.append(svgEl('path',{d:`M ${gx} ${s.top+28+k*11} q 2 34 -1 68 t 1 70 t -1 68`,class:'rail-grain'}));
   }
  }
- // Continuous, evenly spaced timber steps: a climber always has a real-looking place to put a foot.
- // The random connectors still determine the route in the game logic, but are not drawn as a trail.
+ // Draw only the randomized crossbars used by the ladder-game routes.
+ // This preserves the familiar separate vertical lanes instead of turning the whole board into one giant ladder.
  s.yRows.forEach((y,r)=>{
-  for(let col=0;col<people-1;col++){
+  s.rungs[r].forEach(col=>{
    const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),h=15,rx=5;
    svg.append(svgEl('rect',{x:x1-1,y:y-h/2+5,width:x2-x1+2,height:h,rx,class:'rung-shadow'}));
    svg.append(svgEl('rect',{x:x1-2,y:y-h/2,width:x2-x1+4,height:h,rx,class:'rung'}));
    svg.append(svgEl('path',{d:`M ${x1+6} ${y-h/2+2} L ${x2-6} ${y-h/2+2}`,class:'rung-highlight'}));
-   // Recessed fixing points at both ends make each step look attached to the timber sides.
+   // Fixing points show where each crossbar meets its neighboring lane.
    [x1+2,x2-2].forEach(bx=>{
     svg.append(svgEl('circle',{cx:bx,cy:y,r:3.1,class:'rung-bolt'}));
     svg.append(svgEl('path',{d:`M ${bx-1.4} ${y} l 2.8 0`,class:'rung-bolt-slot'}));
    });
-  }
+  });
  });
  // Player names and a small person waiting at each starting point.
  for(let i=0;i<people;i++){

@@ -66,16 +66,8 @@ button:not(:disabled):active{transform:scale(.98)}
 .climber-limb{fill:none;stroke:#f1c69f;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .climber-leg{fill:none;stroke:#34475a;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
 .climber-shoe{fill:#49302b}
-.climber-pose{transform-box:fill-box;transform-origin:center center;animation:climbBob .48s ease-in-out infinite}
-.climber .arm-left{transform-box:view-box;transform-origin:-5px -12px;animation:reachA .48s ease-in-out infinite}
-.climber .arm-right{transform-box:view-box;transform-origin:5px -12px;animation:reachB .48s ease-in-out infinite}
-.climber .leg-left{transform-box:view-box;transform-origin:-3px 1px;animation:stepA .48s ease-in-out infinite}
-.climber .leg-right{transform-box:view-box;transform-origin:3px 1px;animation:stepB .48s ease-in-out infinite}
-@keyframes climbBob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
-@keyframes reachA{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(22deg)}}
-@keyframes reachB{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-58deg)}}
-@keyframes stepA{0%,100%{transform:rotate(32deg)}50%{transform:rotate(-38deg)}}
-@keyframes stepB{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(32deg)}}
+.climber .arm-left,.climber .arm-right,.climber .leg-left,.climber .leg-right{animation:none}
+
 .action-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .action-row button{min-width:150px}
 .message{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:15px 6px 0;min-height:52px}
@@ -195,26 +187,42 @@ function svgEl(tag,attrs={},text){
 }
 function makeClimber(x,y,id){
  const g=svgEl('g',{class:'climber',id,transform:'translate('+x+' '+y+')'});
- const pose=svgEl('g',{class:'climber-pose'});
- // Head and torso stay centered while the four limbs alternate in a climbing rhythm.
- pose.append(svgEl('path',{d:'M -7 -24 Q -9 -35 0 -35 Q 10 -34 8 -23 L 5 -18 L -5 -18 Z',class:'climber-hair'}));
- pose.append(svgEl('circle',{cx:0,cy:-23,r:7,class:'climber-head'}));
- pose.append(svgEl('path',{d:'M -6 -27 Q 0 -35 7 -26',fill:'none',stroke:'#49302b','stroke-width':4,'stroke-linecap':'round'}));
- pose.append(svgEl('path',{d:'M -6 -15 Q 0 -18 6 -15 L 7 1 Q 0 5 -7 1 Z',class:'climber-shirt'}));
- const armL=svgEl('g',{class:'arm-left'});
- armL.append(svgEl('path',{d:'M -5 -12 L -10 -5 L -13 -12',class:'climber-limb'}));
- armL.append(svgEl('circle',{cx:-13,cy:-12,r:2.5,fill:'#f1c69f'}));pose.append(armL);
- const armR=svgEl('g',{class:'arm-right'});
- armR.append(svgEl('path',{d:'M 5 -12 L 10 -5 L 13 -12',class:'climber-limb'}));
- armR.append(svgEl('circle',{cx:13,cy:-12,r:2.5,fill:'#f1c69f'}));pose.append(armR);
- const legL=svgEl('g',{class:'leg-left'});
- legL.append(svgEl('path',{d:'M -3 1 L -7 9 L -11 12',class:'climber-leg'}));
- legL.append(svgEl('path',{d:'M -12 12 L -5 12',class:'climber-shoe'}));pose.append(legL);
- const legR=svgEl('g',{class:'leg-right'});
- legR.append(svgEl('path',{d:'M 3 1 L 7 9 L 11 12',class:'climber-leg'}));
- legR.append(svgEl('path',{d:'M 7 12 L 14 12',class:'climber-shoe'}));pose.append(legR);
- g.append(pose);
+ // Limbs are redrawn from shoulder/hip joints every frame so hands and feet visibly climb.
+ g.append(svgEl('path',{d:'M -7 -24 Q -9 -35 0 -35 Q 10 -34 8 -23 L 5 -18 L -5 -18 Z',class:'climber-hair'}));
+ g.append(svgEl('circle',{cx:0,cy:-23,r:7,class:'climber-head'}));
+ g.append(svgEl('path',{d:'M -6 -27 Q 0 -35 7 -26',fill:'none',stroke:'#49302b','stroke-width':4,'stroke-linecap':'round'}));
+ g.append(svgEl('path',{d:'M -6 -15 Q 0 -18 6 -15 L 7 1 Q 0 5 -7 1 Z',class:'climber-shirt'}));
+ g.append(svgEl('path',{id:'climbArmL',class:'climber-limb'}));
+ g.append(svgEl('path',{id:'climbArmR',class:'climber-limb'}));
+ g.append(svgEl('circle',{id:'climbHandL',r:3,fill:'#f1c69f',stroke:'#fff9f0','stroke-width':1}));
+ g.append(svgEl('circle',{id:'climbHandR',r:3,fill:'#f1c69f',stroke:'#fff9f0','stroke-width':1}));
+ g.append(svgEl('path',{id:'climbLegL',class:'climber-leg'}));
+ g.append(svgEl('path',{id:'climbLegR',class:'climber-leg'}));
+ g.append(svgEl('path',{id:'climbShoeL',class:'climber-shoe'}));
+ g.append(svgEl('path',{id:'climbShoeR',class:'climber-shoe'}));
  return g;
+}
+function setClimberPose(person,distance){
+ // One climbing cycle alternates opposite hand and foot; the raised hand reaches above the shoulder.
+ const phase=(distance/42)*Math.PI*2;
+ const swing=Math.sin(phase),opposite=Math.sin(phase+Math.PI);
+ const handL={x:-12-3*swing,y:-18-17*Math.max(0,swing)};
+ const handR={x:12+3*opposite,y:-18-17*Math.max(0,opposite)};
+ const elbowL={x:-10-2*swing,y:-13-8*Math.max(0,swing)};
+ const elbowR={x:10+2*opposite,y:-13-8*Math.max(0,opposite)};
+ const footL={x:-9-5*opposite,y:13-8*Math.max(0,opposite)};
+ const footR={x:9+5*swing,y:13-8*Math.max(0,swing)};
+ const kneeL={x:-5-3*opposite,y:7-3*Math.max(0,opposite)};
+ const kneeR={x:5+3*swing,y:7-3*Math.max(0,swing)};
+ const set=(id,attr,value)=>person.querySelector('#'+id).setAttribute(attr,value);
+ set('climbArmL','d',`M -5 -12 Q ${elbowL.x} ${elbowL.y} ${handL.x} ${handL.y}`);
+ set('climbArmR','d',`M 5 -12 Q ${elbowR.x} ${elbowR.y} ${handR.x} ${handR.y}`);
+ set('climbHandL','cx',handL.x);set('climbHandL','cy',handL.y);
+ set('climbHandR','cx',handR.x);set('climbHandR','cy',handR.y);
+ set('climbLegL','d',`M -3 1 Q ${kneeL.x} ${kneeL.y} ${footL.x} ${footL.y}`);
+ set('climbLegR','d',`M 3 1 Q ${kneeR.x} ${kneeR.y} ${footR.x} ${footR.y}`);
+ set('climbShoeL','d',`M ${footL.x-2} ${footL.y} l 9 0`);
+ set('climbShoeR','d',`M ${footR.x-2} ${footR.y} l 9 0`);
 }
 function drawBoard(){
  const s=ladder,svg=$('ladderSvg');svg.innerHTML='';svg.setAttribute('viewBox','0 0 '+s.width+' 590');svg.style.width=s.width>900?s.width+'px':'100%';
@@ -284,7 +292,8 @@ function animateCurrent(){
   const t=Math.min(1,(now-begin)/duration),eased=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const distance=length*eased,point=path.getPointAtLength(distance);
   path.style.strokeDashoffset=String(length-distance);
-  person.setAttribute('transform','translate('+point.x+' '+point.y+')');
+  person.setAttribute('transform','translate('+point.x+' '+(point.y-2)+')');
+  setClimberPose(person,distance);
   if(t<1){requestAnimationFrame(climb);return;}
   const box=$('box'+p.end),boxText=$('boxText'+p.end),lid=$('lid'+p.end);
   box.classList.add(win?'open-win':'open-lose');lid.classList.add('open');

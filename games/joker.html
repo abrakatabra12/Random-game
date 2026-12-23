@@ -130,7 +130,7 @@ function makeCardElement(card,index){
  const back=document.createElement('span');back.className='card-back';
  const face=document.createElement('span');face.className='card-face'+(card.joker?' joker-face':card.red?' red':'');
  if(card.joker){
-  const art=document.createElement('img');art.src='./joker-card.webp';
+  const art=document.createElement('img');art.src='https://images.openai.com/static-rsc-4/8WNJ1PcnQNwe9JbAvKTe1CP5-giAo_vwPfROd-kzQHkzrsrc5mpqJE6CNUTqVuQgZUfbfHATwdo-w1ZGnupVhHPkjFvX-S9W8tRfaFTvlLFGwPIi9xJkx6Gupenz8wvv8ttCyRmyRPbjNSB-nRqI3B9AEK3_JAl-IlRNGCUxbHCwYet51TngwNCdG1IEsJSt?purpose=fullsize';
   art.alt='빈티지 스타일의 빨강·검정·금색 조커 카드 일러스트';
   art.draggable=false;face.append(art);
  }else{

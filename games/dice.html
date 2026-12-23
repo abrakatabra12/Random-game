@@ -67,7 +67,7 @@ function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.client
 function faceTexture(n){
  const c=document.createElement('canvas');c.width=c.height=256;
  const x=c.getContext('2d');
- x.fillStyle='#fffaf0';x.fillRect(0,0,256,256);
+ x.fillStyle='#ffffff';x.fillRect(0,0,256,256);
  const layouts={
   1:[[128,128]],
   2:[[76,76],[180,180]],
@@ -78,7 +78,7 @@ function faceTexture(n){
  };
  for(const [px,py] of layouts[n]){
   const g=x.createRadialGradient(px-5,py-6,2,px,py,20);
-  g.addColorStop(0,'#3e3634');g.addColorStop(.72,'#211d1d');g.addColorStop(1,'#090909');
+  g.addColorStop(0,'#000000');g.addColorStop(.72,'#000000');g.addColorStop(1,'#000000');
   x.beginPath();x.arc(px,py,19,0,Math.PI*2);x.fillStyle=g;x.fill();
  }
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;

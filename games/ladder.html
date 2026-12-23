@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사다리타기 | 내기 랜덤 게임</title>
+<style>
+:root{--wine:#713541;--rose:#8e4a57;--cream:#f7f2e9;--ink:#30272a;--muted:#8b7c7d;--line:#e8ddd5;--gold:#c58a3a;--green:#47775b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,Pretendard,"Noto Sans KR",sans-serif}
+.wrap{max-width:980px;margin:auto;padding:28px 22px 56px}
+.brand{font-size:12px;letter-spacing:2px;color:var(--wine);font-weight:900}
+.brand a{color:inherit;text-decoration:none}
+.hero{text-align:center;padding:28px 0 22px}
+.hero .mark{font-size:32px}.hero h1{font-size:clamp(30px,6vw,48px);margin:8px 0;color:var(--wine);letter-spacing:-2px}.hero p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:#fffdfa;border:1px solid var(--line);border-radius:22px;padding:22px;margin:15px 0;box-shadow:0 8px 30px #55332a08}
+.panel h2{font-size:16px;margin:0 0 16px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #f0e8e2}
+.setting-row:last-of-type{border-bottom:0}
+.setting-label{font-weight:800;font-size:14px}
+.counter{display:flex;align-items:center;gap:12px}
+.counter button{width:36px;height:36px;padding:0;border:1px solid var(--line);background:#f7efeb;color:var(--wine);font-size:21px;border-radius:11px}
+.counter button:disabled{opacity:.35}
+.counter output{min-width:28px;text-align:center;font-size:21px;font-weight:900;color:var(--wine);font-variant-numeric:tabular-nums}
+.subnote{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+.summary{display:flex;gap:10px;margin-top:14px}
+.summary span{flex:1;padding:11px;border-radius:12px;background:#f7f1eb;text-align:center;font-size:13px;color:var(--muted)}
+.summary strong{display:block;font-size:18px;color:var(--wine);margin-top:3px}
+.summary .lose strong{color:#887b79}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.name-field label{display:block;font-size:11px;color:var(--muted);font-weight:750;margin:0 0 6px}
+.name-field input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit;outline-color:var(--rose)}
+button{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:800;cursor:pointer;transition:transform .15s,opacity .15s}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:not(:disabled):active{transform:scale(.98)}
+.primary{background:var(--wine);color:#fff}.secondary{background:#f1e7e3;color:var(--wine)}.ghost{background:transparent;color:var(--muted)}
+.full{width:100%;margin-top:16px}
+.game-panel{overflow:hidden}
+.game-status{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-bottom:12px}
+.game-status strong{color:var(--wine)}
+.board-wrap{width:100%;overflow-x:auto;border-radius:17px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 78%);padding:12px 8px}
+#ladderSvg{display:block;width:100%;min-width:600px;height:auto;overflow:visible}
+.rail{stroke:#c7aaa6;stroke-width:4;stroke-linecap:round}
+.rung{stroke:#b58b86;stroke-width:4;stroke-linecap:round}
+.top-box{fill:#fffdfa;stroke:#c9aaa4;stroke-width:2;rx:9}
+.top-box.open-win{fill:#f9e8c7;stroke:var(--gold);stroke-width:3}
+.top-box.open-lose{fill:#eee8e3;stroke:#a99a96;stroke-width:3}
+.box-text{font-size:15px;font-weight:900;fill:var(--wine);text-anchor:middle;dominant-baseline:middle}
+.box-text.lose{fill:#746967}
+.lane-name{font-size:14px;font-weight:800;fill:var(--ink);text-anchor:middle}
+.route{fill:none;stroke:var(--rose);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.route.win{stroke:var(--gold)}
+.route.done{opacity:.35;stroke-width:4}
+.start-dot{fill:var(--wine);stroke:white;stroke-width:3}
+.action-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.action-row button{min-width:150px}
+.message{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:15px 6px 0;min-height:52px}
+.message strong{color:var(--wine)}
+.message.win{color:var(--wine);font-size:18px;font-weight:900}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin-top:14px}
+.result-card{padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;text-align:center}
+.result-card strong{display:block;color:var(--ink);font-size:13px;margin-bottom:6px;overflow-wrap:anywhere}
+.result-card span{font-size:12px;font-weight:900;color:var(--muted)}
+.result-card .won{color:#a36b18}.result-card .lost{color:#837775}
+.hidden{display:none!important}
+.footer{text-align:center;color:#a99b98;font-size:11px;margin-top:28px}
+@media(max-width:650px){.wrap{padding:20px 14px 40px}.panel{padding:17px}.names{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{gap:7px}.summary span{padding:9px 5px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand"><a href="../index.html">← 게임 선택으로</a></div>
+<header class="hero"><div class="mark">🪜</div><h1>사다리타기</h1><p>아래에서 출발해 사다리를 타고 올라가면 결과 상자가 열립니다.</p></header>
+
+<section class="panel" id="setupPanel">
+<h2>01. 게임 설정</h2>
+<div class="setting-row"><span class="setting-label">참가 인원</span><div class="counter"><button type="button" id="peopleMinus" aria-label="참가 인원 줄이기">−</button><output id="peopleValue">6</output><button type="button" id="peoplePlus" aria-label="참가 인원 늘리기">+</button></div></div>
+<div class="setting-row"><span class="setting-label">당첨 개수</span><div class="counter"><button type="button" id="winsMinus" aria-label="당첨 개수 줄이기">−</button><output id="winsValue">2</output><button type="button" id="winsPlus" aria-label="당첨 개수 늘리기">+</button></div></div>
+<div class="summary"><span>당첨<strong id="winSummary">2명</strong></span><span class="lose">꽝<strong id="loseSummary">4명</strong></span></div>
+<p class="subnote">참가 인원은 2~20명, 당첨 개수는 1명부터 설정할 수 있어요. 꽝 개수는 자동으로 계산됩니다.</p>
+</section>
+
+<section class="panel" id="namesPanel">
+<h2>02. 참가자 이름</h2>
+<div class="names" id="nameFields"></div>
+<button class="primary full" id="createBtn">사다리 생성하기</button>
+</section>
+
+<section class="panel game-panel hidden" id="gamePanel">
+<div class="game-status"><strong id="turnLabel">첫 번째 참가자 차례</strong><span id="progress">0 / 6명</span></div>
+<div class="board-wrap"><svg id="ladderSvg" viewBox="0 0 900 590" role="img" aria-label="아래에서 위로 올라가는 사다리와 결과 상자"></svg></div>
+<div class="message" id="message">첫 번째 참가자를 출발시켜 보세요.</div>
+<div class="action-row"><button class="primary" id="nextBtn">첫 번째 참가자 출발</button><button class="secondary hidden" id="resetBtn">새 사다리 만들기</button></div>
+<div class="results hidden" id="results"></div>
+</section>
+<div class="footer">내기 랜덤 게임 · 사다리타기</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let people=6,wins=2,names=[],ladder=null,turn=0,animating=false,results=[];
+const MIN_PEOPLE=2,MAX_PEOPLE=20;
+function rand(max){
+ if(max<=1)return 0;
+ if(window.crypto&&crypto.getRandomValues){
+  const limit=Math.floor(4294967296/max)*max,buf=new Uint32Array(1);
+  do{crypto.getRandomValues(buf)}while(buf[0]>=limit);
+  return buf[0]%max;
+ }
+ return Math.floor(Math.random()*max);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function updateSettings(){
+ $('peopleValue').textContent=people;$('winsValue').textContent=wins;
+ $('peopleMinus').disabled=people<=MIN_PEOPLE;$('peoplePlus').disabled=people>=MAX_PEOPLE;
+ $('winsMinus').disabled=wins<=1;$('winsPlus').disabled=wins>=people-1;
+ $('winSummary').textContent=wins+'명';$('loseSummary').textContent=(people-wins)+'명';
+}
+function renderNames(){
+ const old=Array.from($('nameFields').querySelectorAll('input')).map(x=>x.value);
+ $('nameFields').innerHTML='';
+ for(let i=0;i<people;i++){
+  const wrap=document.createElement('div');wrap.className='name-field';
+  const label=document.createElement('label');label.textContent='참가자 '+(i+1);label.htmlFor='player'+i;
+  const input=document.createElement('input');input.id='player'+i;input.maxLength=12;input.value=old[i]||names[i]||('참가자 '+(i+1));input.autocomplete='off';
+  wrap.append(label,input);$('nameFields').append(wrap);
+ }
+}
+function setPeople(next){
+ const old=Array.from($('nameFields').querySelectorAll('input')).map(x=>x.value);
+ people=Math.max(MIN_PEOPLE,Math.min(MAX_PEOPLE,next));wins=Math.min(wins,people-1);
+ names=old;updateSettings();renderNames();
+}
+$('peopleMinus').onclick=()=>setPeople(people-1);
+$('peoplePlus').onclick=()=>setPeople(people+1);
+$('winsMinus').onclick=()=>{wins=Math.max(1,wins-1);updateSettings();};
+$('winsPlus').onclick=()=>{wins=Math.min(people-1,wins+1);updateSettings();};
+
+function makeLadder(){
+ const left=85,right=815,top=120,bottom=485,step=(right-left)/(people-1),rows=Math.max(10,Math.min(18,people+5));
+ const yRows=Array.from({length:rows},(_,i)=>top+28+(bottom-top-56)*i/(rows-1));
+ const rungs=[];
+ for(let r=0;r<rows;r++){
+  const row=[];let col=0;
+  while(col<people-1){
+   if(rand(100)<34){row.push(col);col+=2;}else col++;
+  }
+  rungs.push(row);
+ }
+ const paths=[];
+ for(let start=0;start<people;start++){
+  let lane=start,d='M '+(left+step*lane)+' '+bottom;
+  for(let r=rows-1;r>=0;r--){
+   const y=yRows[r],hasLeft=lane>0&&rungs[r].includes(lane-1),hasRight=lane<people-1&&rungs[r].includes(lane);
+   if(hasLeft){d+=' L '+(left+step*lane)+' '+y+' L '+(left+step*(lane-1))+' '+y;lane--;}
+   else if(hasRight){d+=' L '+(left+step*lane)+' '+y+' L '+(left+step*(lane+1))+' '+y;lane++;}
+   else d+=' L '+(left+step*lane)+' '+y;
+  }
+  d+=' L '+(left+step*lane)+' '+top;
+  paths.push({start,end:lane,d});
+ }
+ const winningStarts=new Set(shuffle(Array.from({length:people},(_,i)=>i)).slice(0,wins));
+ const winningEnds=new Set(paths.filter(p=>winningStarts.has(p.start)).map(p=>p.end));
+ return {left,right,top,bottom,step,yRows,rungs,paths,winningStarts,winningEnds};
+}
+function svgEl(tag,attrs={},text){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+ if(text!==undefined)e.textContent=text;
+ return e;
+}
+function drawBoard(){
+ const s=ladder,svg=$('ladderSvg');svg.innerHTML='';
+ // Result boxes at the upper endpoints.
+ for(let i=0;i<people;i++){
+  const x=s.left+s.step*i;
+  svg.append(svgEl('rect',{x:x-31,y:18,width:62,height:54,rx:10,class:'top-box',id:'box'+i}));
+  svg.append(svgEl('text',{x,y:45,class:'box-text',id:'boxText'+i},'?'));
+ }
+ // Rails and horizontal rungs.
+ for(let i=0;i<people;i++){
+  const x=s.left+s.step*i;
+  svg.append(svgEl('line',{x1:x,y1:s.top,x2:x,y2:s.bottom,class:'rail'}));
+ }
+ s.rungs.forEach((row,r)=>row.forEach(col=>{
+  const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),y=s.yRows[r];
+  svg.append(svgEl('line',{x1,y1:y,x2,y2:y,class:'rung'}));
+ }));
+ // Player labels and starting dots.
+ for(let i=0;i<people;i++){
+  const x=s.left+s.step*i;
+  svg.append(svgEl('circle',{cx:x,cy:s.bottom+3,r:9,class:'start-dot'}));
+  svg.append(svgEl('text',{x,y:535,class:'lane-name'},names[i]));
+ }
+}
+function createGame(){
+ names=Array.from($('nameFields').querySelectorAll('input')).map((x,i)=>x.value.trim()||('참가자 '+(i+1)));
+ ladder=makeLadder();turn=0;animating=false;results=[];
+ $('gamePanel').classList.remove('hidden');$('results').classList.add('hidden');$('results').innerHTML='';
+ $('nextBtn').classList.remove('hidden');$('resetBtn').classList.add('hidden');
+ $('nextBtn').disabled=false;$('nextBtn').textContent=names[0]+' 출발하기';
+ $('turnLabel').textContent='첫 번째 참가자 차례';$('progress').textContent='0 / '+people+'명';
+ $('message').className='message';$('message').textContent='첫 번째 참가자를 출발시켜 보세요.';
+ drawBoard();
+ $('gamePanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function animateCurrent(){
+ if(!ladder||animating||turn>=people)return;
+ animating=true;$('nextBtn').disabled=true;
+ const p=ladder.paths[turn],win=ladder.winningStarts.has(turn);
+ const path=svgEl('path',{d:p.d,class:'route'+(win?' win':'')});
+ $('ladderSvg').append(path);
+ const length=path.getTotalLength();
+ path.style.strokeDasharray=length;path.style.strokeDashoffset=length;
+ path.getBoundingClientRect();
+ path.style.transition='stroke-dashoffset 1.8s cubic-bezier(.35,.05,.2,1)';
+ path.style.strokeDashoffset='0';
+ $('turnLabel').textContent=names[turn]+'님이 사다리를 올라가는 중';
+ $('message').className='message';$('message').textContent='사다리를 따라 위로 올라가고 있어요…';
+ window.setTimeout(()=>{
+  const box=$('box'+p.end),boxText=$('boxText'+p.end);
+  box.classList.add(win?'open-win':'open-lose');
+  boxText.textContent=win?'당첨':'꽝';
+  if(!win)boxText.classList.add('lose');
+  path.classList.add('done');
+  results.push({name:names[turn],win,end:p.end});
+  $('progress').textContent=(turn+1)+' / '+people+'명';
+  $('turnLabel').textContent=names[turn]+'님의 결과';
+  $('message').className='message'+(win?' win':'');
+  $('message').innerHTML=win?'🎉 <strong>'+escapeHtml(names[turn])+'님 당첨!</strong> 상자가 열렸어요.':'상자가 열렸어요. <strong>'+escapeHtml(names[turn])+'님은 꽝!</strong>';
+  turn++;animating=false;
+  if(turn>=people){finishGame();}
+  else{$('nextBtn').disabled=false;$('nextBtn').textContent=names[turn]+' 출발하기';}
+ },1900);
+}
+function finishGame(){
+ $('nextBtn').classList.add('hidden');$('resetBtn').classList.remove('hidden');
+ $('message').className='message win';$('message').textContent='모든 참가자의 결과가 공개됐어요!';
+ const area=$('results');area.classList.remove('hidden');area.innerHTML='';
+ results.forEach(r=>{
+  const card=document.createElement('div');card.className='result-card';
+  const n=document.createElement('strong');n.textContent=r.name;
+  const outcome=document.createElement('span');outcome.className=r.win?'won':'lost';outcome.textContent=r.win?'당첨':'꽝';
+  card.append(n,outcome);area.append(card);
+ });
+}
+$('createBtn').onclick=createGame;
+$('nextBtn').onclick=animateCurrent;
+$('resetBtn').onclick=()=>{createGame();};
+updateSettings();renderNames();
+</script>
+</body>
+</html>

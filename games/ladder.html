@@ -137,7 +137,7 @@ $('winsMinus').onclick=()=>{wins=Math.max(1,wins-1);updateSettings();};
 $('winsPlus').onclick=()=>{wins=Math.min(people-1,wins+1);updateSettings();};
 
 function makeLadder(){
- const left=85,right=815,top=120,bottom=485,step=(right-left)/(people-1),rows=Math.max(10,Math.min(18,people+5));
+ const width=Math.max(900,(people-1)*68+170),left=85,right=width-85,top=120,bottom=485,step=(right-left)/(people-1),rows=Math.max(10,Math.min(18,people+5));
  const yRows=Array.from({length:rows},(_,i)=>top+28+(bottom-top-56)*i/(rows-1));
  const rungs=[];
  for(let r=0;r<rows;r++){
@@ -161,7 +161,7 @@ function makeLadder(){
  }
  const winningStarts=new Set(shuffle(Array.from({length:people},(_,i)=>i)).slice(0,wins));
  const winningEnds=new Set(paths.filter(p=>winningStarts.has(p.start)).map(p=>p.end));
- return {left,right,top,bottom,step,yRows,rungs,paths,winningStarts,winningEnds};
+ return {width,left,right,top,bottom,step,yRows,rungs,paths,winningStarts,winningEnds};
 }
 function svgEl(tag,attrs={},text){
  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -170,7 +170,7 @@ function svgEl(tag,attrs={},text){
  return e;
 }
 function drawBoard(){
- const s=ladder,svg=$('ladderSvg');svg.innerHTML='';
+ const s=ladder,svg=$('ladderSvg');svg.innerHTML='';svg.setAttribute('viewBox','0 0 '+s.width+' 590');svg.style.width=s.width>900?s.width+'px':'100%';
  // Result boxes at the upper endpoints.
  for(let i=0;i<people;i++){
   const x=s.left+s.step*i;

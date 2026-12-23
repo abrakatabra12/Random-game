@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>조커 뽑기 | 내기 랜덤 게임</title>
+<style>
+:root{--wine:#713541;--rose:#8e4a57;--cream:#f7f2e9;--ink:#30272a;--muted:#8b7c7d;--line:#e8ddd5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,Pretendard,"Noto Sans KR",sans-serif}
+.wrap{max-width:900px;margin:auto;padding:28px 22px 60px}
+.brand{font-size:12px;letter-spacing:3px;color:var(--wine);font-weight:900}
+.hero{text-align:center;padding:30px 0 24px}
+.hero .mark{font-size:30px}
+.hero h1{font-size:clamp(30px,6vw,48px);margin:10px 0;color:var(--wine);letter-spacing:-2px}
+.hero p{color:var(--muted);margin:0}
+.panel{background:#fffdfa;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 8px 30px #55332a08}
+.panel h2{font-size:16px;margin:0 0 15px}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;outline-color:var(--rose)}
+button{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer;transition:.18s}
+button:disabled{opacity:.42;cursor:not-allowed}
+.primary{background:var(--wine);color:white}
+.secondary{background:#f1e7e3;color:var(--wine)}
+.ghost{background:transparent;color:var(--muted);padding:8px}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.player{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 13px;background:#f7efeb;border-radius:999px;font-size:13px}
+.player button{padding:0 3px;background:none;color:#a18d8b}
+.status{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:12px}
+.turn{font-weight:800;color:var(--wine)}
+.table-area{border-radius:18px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 72%);padding:24px 16px;min-height:250px}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:14px;max-width:700px;margin:0 auto}
+.playing-card{position:relative;width:100%;max-width:132px;aspect-ratio:2.5/3.5;justify-self:center;padding:0;background:transparent;border-radius:13px;perspective:800px;box-shadow:0 5px 12px #3b25251c}
+.card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);border-radius:13px}
+.playing-card.revealed .card-inner{transform:rotateY(180deg)}
+.card-back,.card-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;border-radius:13px;overflow:hidden}
+.card-back{border:5px solid #fff8f1;background-color:var(--wine);background-image:repeating-linear-gradient(45deg,#ffffff12 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,#ffffff10 0 2px,transparent 2px 8px);color:#fff8f1}
+.card-back:before{content:"";position:absolute;inset:9px;border:1px solid #e8c9c5;border-radius:7px}
+.card-back:after{content:"♛";font-family:Georgia,serif;font-size:43px;color:#f3deda;text-shadow:0 2px 0 #54232c}
+.card-face{transform:rotateY(180deg);background:#fff;border:1px solid #e7ded8;color:#252020}
+.card-face.red{color:#bd2638}
+.corner{position:absolute;left:9px;top:8px;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:850;font-family:Georgia,serif}
+.corner.bottom{left:auto;top:auto;right:9px;bottom:8px;transform:rotate(180deg)}
+.corner strong{font-size:20px}
+.corner small{font-size:18px;margin-top:3px}
+.center-suit{font-size:clamp(30px,5vw,48px);font-family:Georgia,serif}
+.joker-face{background:linear-gradient(145deg,#fff 0%,#f7e9e7 100%);color:var(--wine)}
+.joker-art{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:Georgia,serif;font-weight:900;letter-spacing:1px}
+.joker-art .hat{font-size:42px;line-height:1}
+.joker-art strong{font-size:19px}
+.joker-art small{font:700 9px Inter,Pretendard,sans-serif;letter-spacing:2px;color:var(--rose)}
+.playing-card:not(:disabled):hover{transform:translateY(-5px);box-shadow:0 10px 18px #3b25252b}
+.playing-card:focus-visible{outline:3px solid #c48d94;outline-offset:4px}
+.message{text-align:center;min-height:54px;padding:16px 8px 0;color:var(--muted);font-size:14px;line-height:1.6}
+.message strong{color:var(--wine)}
+.message.winner{font-size:19px;font-weight:900;color:var(--wine)}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:15px}
+.controls button{min-width:145px}
+.hint{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
+.hidden{display:none!important}
+.footer{text-align:center;color:#a99b98;font-size:11px;margin-top:30px}
+@media(max-width:560px){.wrap{padding:20px 14px 40px}.panel{padding:17px}.table-area{padding:18px 10px}.deck-grid{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:10px}.playing-card{max-width:108px}.card-back:after{font-size:34px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand"><a href="../index.html" style="color:inherit;text-decoration:none">← 게임 선택으로</a></div>
+<header class="hero"><div class="mark">🃏</div><h1>조커 뽑기</h1><p>카드를 한 장씩 뽑아 조커를 찾는 사람이 당첨!</p></header>
+<section class="panel">
+<h2>01. 참가자 등록</h2>
+<form class="add" id="addForm"><input id="playerName" maxlength="12" placeholder="이름을 입력하세요" autocomplete="off"><button class="primary">추가</button></form>
+<div class="players" id="players"></div>
+<div class="status" style="margin:15px 0 0"><span id="count">참가자 0명</span><button class="ghost" id="clearPlayers">모두 지우기</button></div>
+</section>
+<section class="panel">
+<div class="status"><span class="turn" id="turnLabel">참가자를 등록해 주세요</span><span id="progress">0 / 0</span></div>
+<div class="table-area"><div class="deck-grid" id="deck"></div><div class="message" id="message">참가자를 2명 이상 등록한 뒤 게임을 시작하세요.</div></div>
+<div class="controls">
+<button class="primary" id="startBtn" disabled>게임 시작</button>
+<button class="secondary hidden" id="nextBtn">다음 참가자</button>
+<button class="secondary hidden" id="againBtn">다시 섞기</button>
+</div>
+<div class="hint" id="hint">카드는 참가자 수만큼 준비되며, 조커는 한 장입니다.</div>
+</section>
+<div class="footer">내기 랜덤 게임 · 조커 뽑기</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let players=[],deck=[],turn=0,started=false,ended=false,pendingNext=false,winner=null;
+const suits=[{symbol:'♠',red:false},{symbol:'♥',red:true},{symbol:'♣',red:false},{symbol:'♦',red:true}];
+const ranks=['A','K','Q','10','9','8','7','6','5','4','3','2'];
+
+function randomInt(max){
+ if(max<=0)return 0;
+ if(window.crypto?.getRandomValues){
+  const limit=Math.floor(0x100000000/max)*max;
+  const value=new Uint32Array(1);
+  do{crypto.getRandomValues(value)}while(value[0]>=limit);
+  return value[0]%max;
+ }
+ return Math.floor(Math.random()*max);
+}
+function shuffle(array){
+ for(let i=array.length-1;i>0;i--){
+  const j=randomInt(i+1);[array[i],array[j]]=[array[j],array[i]];
+ }
+ return array;
+}
+function makeDeck(size){
+ const cards=[{joker:true,drawn:false}];
+ for(let i=0;i<size-1;i++){
+  const suit=suits[i%4],rank=ranks[Math.floor(i/4)%ranks.length];
+  cards.push({joker:false,symbol:suit.symbol,red:suit.red,rank,drawn:false});
+ }
+ return shuffle(cards);
+}
+function syncPlayers(){
+ $('players').innerHTML='';
+ players.forEach((name,i)=>{
+  const el=document.createElement('span');el.className='player';el.append(document.createTextNode(name));
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='삭제';
+  remove.onclick=()=>{if(started)return;players.splice(i,1);syncPlayers()};
+  el.append(remove);$('players').append(el);
+ });
+ $('count').textContent='참가자 '+players.length+'명';
+ $('startBtn').disabled=players.length<2||started;
+}
+function makeCardElement(card,index){
+ const button=document.createElement('button');button.type='button';button.className='playing-card'+(card.drawn?' revealed':'');
+ button.disabled=!started||ended||pendingNext||card.drawn;
+ button.setAttribute('aria-label',card.drawn?(card.joker?'조커':'일반 카드'):'뒤집힌 카드 '+(index+1));
+ const inner=document.createElement('span');inner.className='card-inner';
+ const back=document.createElement('span');back.className='card-back';
+ const face=document.createElement('span');face.className='card-face'+(card.joker?' joker-face':card.red?' red':'');
+ if(card.joker){
+  const art=document.createElement('span');art.className='joker-art';
+  const hat=document.createElement('span');hat.className='hat';hat.textContent='♛';
+  const label=document.createElement('strong');label.textContent='JOKER';
+  const sub=document.createElement('small');sub.textContent='THE WILD CARD';
+  art.append(hat,label,sub);face.append(art);
+ }else{
+  const top=document.createElement('span');top.className='corner';top.innerHTML='<strong></strong><small></small>';
+  top.querySelector('strong').textContent=card.rank;top.querySelector('small').textContent=card.symbol;
+  const bottom=document.createElement('span');bottom.className='corner bottom';bottom.innerHTML='<strong></strong><small></small>';
+  bottom.querySelector('strong').textContent=card.rank;bottom.querySelector('small').textContent=card.symbol;
+  const center=document.createElement('span');center.className='center-suit';center.textContent=card.symbol;
+  face.append(top,center,bottom);
+ }
+ inner.append(back,face);button.append(inner);
+ button.onclick=()=>drawCard(index);
+ return button;
+}
+function renderDeck(){
+ $('deck').innerHTML='';
+ deck.forEach((card,i)=>$('deck').append(makeCardElement(card,i)));
+ $('progress').textContent=deck.filter(c=>c.drawn).length+' / '+deck.length;
+}
+function setMessage(html,isWinner=false){
+ $('message').innerHTML=html;
+ $('message').classList.toggle('winner',isWinner);
+}
+function drawCard(index){
+ if(!started||ended||pendingNext||deck[index].drawn)return;
+ const card=deck[index];card.drawn=true;renderDeck();
+ if(card.joker){
+  ended=true;winner=players[turn];
+  $('turnLabel').textContent='게임 종료';
+  setMessage('🎉 <strong>'+escapeHtml(winner)+'</strong>님이 조커를 뽑았어요!<br>이번 게임의 당첨자입니다.',true);
+  $('nextBtn').classList.add('hidden');$('againBtn').classList.remove('hidden');
+  $('hint').textContent='새 게임을 시작하면 카드가 다시 섞입니다.';
+ }else{
+  pendingNext=true;
+  $('turnLabel').textContent=players[turn]+'님이 카드를 뽑았습니다';
+  setMessage('<strong>'+escapeHtml(players[turn])+'</strong>님은 조커가 아닌 카드를 뽑았어요.');
+  $('nextBtn').classList.remove('hidden');
+  $('hint').textContent='다음 참가자에게 차례를 넘겨주세요.';
+  renderDeck();
+ }
+}
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function startGame(){
+ if(players.length<2)return;
+ deck=makeDeck(players.length);turn=0;started=true;ended=false;pendingNext=false;winner=null;
+ $('turnLabel').textContent=players[turn]+'님 차례 · 카드 한 장을 선택하세요';
+ setMessage('첫 번째 참가자가 뒷면이 보이는 카드 중 한 장을 선택하세요.');
+ $('startBtn').classList.add('hidden');$('nextBtn').classList.add('hidden');$('againBtn').classList.add('hidden');
+ $('hint').textContent='한 번 뒤집은 카드는 다시 선택할 수 없습니다.';
+ renderDeck();syncPlayers();
+}
+function nextPlayer(){
+ if(!pendingNext||ended)return;
+ pendingNext=false;turn++;
+ if(turn>=players.length){
+  ended=true;$('turnLabel').textContent='게임 종료';
+  setMessage('이번 라운드에서 조커가 나오지 않았습니다.',true);
+  $('nextBtn').classList.add('hidden');$('againBtn').classList.remove('hidden');
+  return;
+ }
+ $('turnLabel').textContent=players[turn]+'님 차례 · 카드 한 장을 선택하세요';
+ setMessage('<strong>'+escapeHtml(players[turn])+'</strong>님, 카드 한 장을 선택하세요.');
+ $('nextBtn').classList.add('hidden');renderDeck();
+}
+function resetGame(){
+ started=false;ended=false;pendingNext=false;winner=null;turn=0;deck=[];
+ $('turnLabel').textContent='참가자를 등록해 주세요';$('progress').textContent='0 / 0';
+ $('startBtn').classList.remove('hidden');$('nextBtn').classList.add('hidden');$('againBtn').classList.add('hidden');
+ $('startBtn').disabled=players.length<2;
+ $('deck').innerHTML='';setMessage('참가자를 2명 이상 등록한 뒤 게임을 시작하세요.');
+ $('hint').textContent='카드는 참가자 수만큼 준비되며, 조커는 한 장입니다.';
+ syncPlayers();
+}
+$('addForm').addEventListener('submit',e=>{
+ e.preventDefault();if(started)return;
+ const name=$('playerName').value.trim();if(!name)return;
+ if(players.includes(name)){alert('같은 이름이 이미 있어요.');return;}
+ players.push(name);$('playerName').value='';syncPlayers();
+});
+$('clearPlayers').onclick=()=>{if(started)return;players=[];syncPlayers()};
+$('startBtn').onclick=startGame;
+$('nextBtn').onclick=nextPlayer;
+$('againBtn').onclick=resetGame;
+syncPlayers();
+</script>
+</body>
+</html>

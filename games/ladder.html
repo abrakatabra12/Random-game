@@ -40,10 +40,12 @@ button:not(:disabled):active{transform:scale(.98)}
 .game-status strong{color:var(--wine)}
 .board-wrap{width:100%;overflow-x:auto;border-radius:17px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 78%);padding:12px 8px}
 #ladderSvg{display:block;width:100%;min-width:600px;height:auto;overflow:visible}
-.rail-shadow{stroke:#8e6260;stroke-width:13;stroke-linecap:round}
-.rail{stroke:#c99d91;stroke-width:9;stroke-linecap:round}
-.rung-shadow{stroke:#8e6260;stroke-width:11;stroke-linecap:round}
-.rung{stroke:#d9b4a5;stroke-width:7;stroke-linecap:round}
+.rail-shadow{stroke:#59352e;stroke-width:19;stroke-linecap:round;opacity:.24}
+.rail{stroke:url(#woodRail);stroke-width:15;stroke-linecap:round}
+.rail-highlight{stroke:#f2c9a0;stroke-width:2.5;stroke-linecap:round;opacity:.72}
+.rung-shadow{stroke:#59352e;stroke-width:15;stroke-linecap:round;opacity:.22}
+.rung{stroke:url(#woodRung);stroke-width:11;stroke-linecap:round}
+.rung-highlight{stroke:#f7d9b4;stroke-width:2;stroke-linecap:round;opacity:.7}
 .top-box{fill:#fffdfa;stroke:#b98b7d;stroke-width:2.5;rx:8}
 .top-box.open-win{fill:#fff2d8;stroke:var(--gold);stroke-width:3}
 .top-box.open-lose{fill:#f0e9e4;stroke:#a99a96;stroke-width:3}
@@ -56,10 +58,22 @@ button:not(:disabled):active{transform:scale(.98)}
 .route{fill:none;stroke:#a95d67;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
 .route.win{stroke:var(--gold)}
 .route.done{opacity:.28;stroke-width:4}
-.climber{pointer-events:none;filter:drop-shadow(0 2px 2px #38252a55)}
-.climber-head{fill:#713541;stroke:#fffdfa;stroke-width:1.5}
-.climber-body,.climber-limb{fill:none;stroke:#713541;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.climber-limb{stroke-width:4.5}
+.climber{pointer-events:none;filter:drop-shadow(0 3px 2px #38252a44)}
+.climber-head{fill:#f1c69f;stroke:#fff9f0;stroke-width:1.8}
+.climber-hair{fill:#49302b}
+.climber-shirt{fill:#8e4a57;stroke:#713541;stroke-width:1.5}
+.climber-pants{fill:#34475a;stroke:#263746;stroke-width:1.2}
+.climber-limb{fill:none;stroke:#f1c69f;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.climber-leg{fill:none;stroke:#34475a;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.climber-shoe{fill:#49302b}
+.climber .arm-left{transform-origin:0px -9px;animation:reachA .48s ease-in-out infinite alternate}
+.climber .arm-right{transform-origin:0px -9px;animation:reachB .48s ease-in-out infinite alternate}
+.climber .leg-left{transform-origin:0px 1px;animation:stepA .48s ease-in-out infinite alternate}
+.climber .leg-right{transform-origin:0px 1px;animation:stepB .48s ease-in-out infinite alternate}
+@keyframes reachA{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
+@keyframes reachB{from{transform:rotate(34deg)}to{transform:rotate(-34deg)}}
+@keyframes stepA{from{transform:rotate(27deg)}to{transform:rotate(-25deg)}}
+@keyframes stepB{from{transform:rotate(-25deg)}to{transform:rotate(27deg)}}
 .action-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .action-row button{min-width:150px}
 .message{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:15px 6px 0;min-height:52px}
@@ -179,12 +193,23 @@ function svgEl(tag,attrs={},text){
 }
 function makeClimber(x,y,id){
  const g=svgEl('g',{class:'climber',id,transform:'translate('+x+' '+y+')'});
- g.append(svgEl('circle',{cx:0,cy:-19,r:6,class:'climber-head'}));
- g.append(svgEl('path',{d:'M 0 -12 L 0 3 M 0 -7 L -9 -1 M 0 -7 L 9 -1 M 0 3 L -8 14 M 0 3 L 8 14',class:'climber-body'}));
+ // A small illustrated person with independently animated arms and legs.
+ g.append(svgEl('path',{d:'M -6 -24 Q -8 -34 0 -34 Q 9 -33 7 -23 L 5 -19 L -5 -19 Z',class:'climber-hair'}));
+ g.append(svgEl('circle',{cx:0,cy:-23,r:7,class:'climber-head'}));
+ g.append(svgEl('path',{d:'M -6 -26 Q 0 -34 7 -26',fill:'none',stroke:'#49302b','stroke-width':4,'stroke-linecap':'round'}));
+ g.append(svgEl('path',{d:'M -6 -15 Q 0 -18 6 -15 L 7 1 Q 0 5 -7 1 Z',class:'climber-shirt'}));
+ const armL=svgEl('g',{class:'arm-left'});armL.append(svgEl('path',{d:'M -5 -12 L -12 -3 L -9 -11',class:'climber-limb'}));g.append(armL);
+ const armR=svgEl('g',{class:'arm-right'});armR.append(svgEl('path',{d:'M 5 -12 L 12 -3 L 9 -11',class:'climber-limb'}));g.append(armR);
+ const legL=svgEl('g',{class:'leg-left'});legL.append(svgEl('path',{d:'M -3 1 L -8 11 L -11 12',class:'climber-leg'}));legL.append(svgEl('path',{d:'M -11 12 L -5 12',class:'climber-shoe'}));g.append(legL);
+ const legR=svgEl('g',{class:'leg-right'});legR.append(svgEl('path',{d:'M 3 1 L 8 11 L 11 12',class:'climber-leg'}));legR.append(svgEl('path',{d:'M 7 12 L 13 12',class:'climber-shoe'}));g.append(legR);
  return g;
 }
 function drawBoard(){
  const s=ladder,svg=$('ladderSvg');svg.innerHTML='';svg.setAttribute('viewBox','0 0 '+s.width+' 590');svg.style.width=s.width>900?s.width+'px':'100%';
+ const defs=svgEl('defs');
+ const railGrad=svgEl('linearGradient',{id:'woodRail',x1:'0',y1:'0',x2:'1',y2:'0'});railGrad.append(svgEl('stop',{offset:'0%','stop-color':'#704331'}),svgEl('stop',{offset:'35%','stop-color':'#b77a4e'}),svgEl('stop',{offset:'62%','stop-color':'#d39a65'}),svgEl('stop',{offset:'100%','stop-color':'#815039'}));
+ const rungGrad=svgEl('linearGradient',{id:'woodRung',x1:'0',y1:'0',x2:'0',y2:'1'});rungGrad.append(svgEl('stop',{offset:'0%','stop-color':'#e8bd8e'}),svgEl('stop',{offset:'45%','stop-color':'#bd8454'}),svgEl('stop',{offset:'100%','stop-color':'#875638'}));
+ defs.append(railGrad,rungGrad);svg.append(defs);
  // Large, visible prize boxes above each ladder lane.
  const boxW=Math.min(72,s.step*.78),boxH=66,boxY=15;
  for(let i=0;i<people;i++){
@@ -197,13 +222,15 @@ function drawBoard(){
  // Wooden-looking side rails, with shaded edges and rounded cross-rungs.
  for(let i=0;i<people;i++){
   const x=s.left+s.step*i;
-  svg.append(svgEl('line',{x1:x,y1:s.top,x2:x,y2:s.bottom,class:'rail-shadow'}));
+  svg.append(svgEl('line',{x1:x+2,y1:s.top+2,x2:x+2,y2:s.bottom+2,class:'rail-shadow'}));
   svg.append(svgEl('line',{x1:x,y1:s.top,x2:x,y2:s.bottom,class:'rail'}));
+  svg.append(svgEl('line',{x1:x-3,y1:s.top+5,x2:x-3,y2:s.bottom-5,class:'rail-highlight'}));
  }
  s.rungs.forEach((row,r)=>row.forEach(col=>{
   const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),y=s.yRows[r];
-  svg.append(svgEl('line',{x1,y1:y+2,x2,y2:y+2,class:'rung-shadow'}));
+  svg.append(svgEl('line',{x1,y1:y+3,x2,y2:y+3,class:'rung-shadow'}));
   svg.append(svgEl('line',{x1,y1:y,x2,y2:y,class:'rung'}));
+  svg.append(svgEl('line',{x1,y1:y-2,x2,y2:y-2,class:'rung-highlight'}));
  }));
  // Player names and a small person waiting at each starting point.
  for(let i=0;i<people;i++){

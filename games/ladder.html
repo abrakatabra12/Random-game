@@ -40,18 +40,11 @@ button:not(:disabled):active{transform:scale(.98)}
 .game-status strong{color:var(--wine)}
 .board-wrap{width:100%;overflow-x:auto;border-radius:17px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 78%);padding:12px 8px}
 #ladderSvg{display:block;width:100%;min-width:600px;height:auto;overflow:visible}
-/* Solid timber, bevels and grain make the ladder read as built wooden equipment. */
-.rail-shadow{fill:#4f3027;opacity:.26}
-.rail{fill:url(#woodRail);stroke:#70432f;stroke-width:1.5}
-.rail-highlight{fill:none;stroke:#f3c99a;stroke-width:2.2;stroke-linecap:round;opacity:.8}
-.rail-edge{fill:none;stroke:#603b2b;stroke-width:1.2;opacity:.55}
-.rail-grain{fill:none;stroke:#75462f;stroke-width:1.1;opacity:.34}
-.rung-shadow{fill:#4f3027;opacity:.3}
-.rung{fill:url(#woodRung);stroke:#815337;stroke-width:1.2}
-.rung-highlight{fill:none;stroke:#f8dcb8;stroke-width:2;stroke-linecap:round;opacity:.78}
-.rung-end{fill:#d5a16c;stroke:#70472f;stroke-width:1}
-.rung-bolt{fill:#d9c3a0;stroke:#70513b;stroke-width:1}
-.rung-bolt-slot{stroke:#76583e;stroke-width:1;stroke-linecap:round}
+.rope-shadow{fill:none;stroke:#3f2b20;stroke-width:13;stroke-linecap:round;opacity:.2}
+.rope-core{fill:none;stroke:#93613e;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.rope-light{fill:none;stroke:#d9b487;stroke-width:2.3;stroke-linecap:round;stroke-dasharray:4 5;opacity:.95}
+.rope-twist{fill:none;stroke:#5d3b2b;stroke-width:2;stroke-linecap:round;stroke-dasharray:2 6;opacity:.8}
+.rope-fiber{fill:none;stroke:#f0d2a8;stroke-width:1;stroke-linecap:round;stroke-dasharray:1 7;opacity:.8}
 .top-box{fill:#fffdfa;stroke:#b98b7d;stroke-width:2.5;rx:8}
 .top-box.open-win{fill:#fff2d8;stroke:var(--gold);stroke-width:3}
 .top-box.open-lose{fill:#f0e9e4;stroke:#a99a96;stroke-width:3}
@@ -92,7 +85,7 @@ button:not(:disabled):active{transform:scale(.98)}
 <body>
 <main class="wrap">
 <div class="brand"><a href="../index.html">← 게임 선택으로</a></div>
-<header class="hero"><div class="mark">🪜</div><h1>사다리타기</h1><p>아래에서 출발해 사다리를 타고 올라가면 결과 상자가 열립니다.</p></header>
+<header class="hero"><div class="mark">🪢</div><h1>밧줄타기</h1><p>밧줄을 붙잡고 위로 올라가면 결과 상자가 열립니다.</p></header>
 
 <section class="panel" id="setupPanel">
 <h2>01. 게임 설정</h2>
@@ -105,12 +98,12 @@ button:not(:disabled):active{transform:scale(.98)}
 <section class="panel" id="namesPanel">
 <h2>02. 참가자 이름</h2>
 <div class="names" id="nameFields"></div>
-<button class="primary full" id="createBtn">사다리 생성하기</button>
+<button class="primary full" id="createBtn">밧줄 경로 만들기</button>
 </section>
 
 <section class="panel game-panel hidden" id="gamePanel">
 <div class="game-status"><strong id="turnLabel">첫 번째 참가자 차례</strong><span id="progress">0 / 6명</span></div>
-<div class="board-wrap"><svg id="ladderSvg" viewBox="0 0 900 590" role="img" aria-label="아래에서 위로 올라가는 사다리와 결과 상자"></svg></div>
+<div class="board-wrap"><svg id="ladderSvg" viewBox="0 0 900 590" role="img" aria-label="밧줄을 타고 올라가는 경로와 결과 상자"></svg></div>
 <div class="message" id="message">첫 번째 참가자를 출발시켜 보세요.</div>
 <div class="action-row"><button class="primary" id="nextBtn">첫 번째 참가자 출발</button><button class="secondary hidden" id="resetBtn">새 사다리 만들기</button></div>
 <div class="results hidden" id="results"></div>
@@ -242,12 +235,17 @@ function setClimberPose(person,distance){
  set('climbShoeL','d',`M ${footL.x-2} ${footL.y} l 9 0`);
  set('climbShoeR','d',`M ${footR.x-2} ${footR.y} l 9 0`);
 }
+function drawRope(svg,d){
+ // A thick twisted rope: dark shadow, warm braided core and alternating fiber highlights.
+ svg.append(svgEl('path',{d,class:'rope-shadow'}));
+ svg.append(svgEl('path',{d,class:'rope-core'}));
+ svg.append(svgEl('path',{d,class:'rope-light'}));
+ svg.append(svgEl('path',{d,class:'rope-twist'}));
+ svg.append(svgEl('path',{d,class:'rope-fiber'}));
+}
 function drawBoard(){
  const s=ladder,svg=$('ladderSvg');svg.innerHTML='';svg.setAttribute('viewBox','0 0 '+s.width+' 590');svg.style.width=s.width>900?s.width+'px':'100%';
- const defs=svgEl('defs');
- const railGrad=svgEl('linearGradient',{id:'woodRail',x1:'0',y1:'0',x2:'1',y2:'0'});railGrad.append(svgEl('stop',{offset:'0%','stop-color':'#65402e'}),svgEl('stop',{offset:'18%','stop-color':'#9b6240'}),svgEl('stop',{offset:'42%','stop-color':'#d09a65'}),svgEl('stop',{offset:'68%','stop-color':'#b77b4e'}),svgEl('stop',{offset:'100%','stop-color':'#70432f'}));
- const rungGrad=svgEl('linearGradient',{id:'woodRung',x1:'0',y1:'0',x2:'0',y2:'1'});rungGrad.append(svgEl('stop',{offset:'0%','stop-color':'#f0c995'}),svgEl('stop',{offset:'28%','stop-color':'#d49a62'}),svgEl('stop',{offset:'72%','stop-color':'#a96e43'}),svgEl('stop',{offset:'100%','stop-color':'#77482f'}));
- defs.append(railGrad,rungGrad);svg.append(defs);
+
  // Large, visible prize boxes above each ladder lane.
  const boxW=Math.min(72,s.step*.78),boxH=66,boxY=15;
  for(let i=0;i<people;i++){
@@ -257,33 +255,19 @@ function drawBoard(){
   svg.append(svgEl('rect',{x:x-4,y:boxY+13,width:8,height:boxH-14,class:'box-ribbon'}));
   svg.append(svgEl('text',{x,y:boxY+49,class:'box-text',id:'boxText'+i},'?'));
  }
- // Each participant gets an individual physical-looking ladder: two side rails and evenly spaced footholds.
+ // Each lane is a single thick climbing rope. No ladder rails, rungs or wooden footholds.
  for(let i=0;i<people;i++){
-  const x=s.left+s.step*i,railGap=Math.max(25,Math.min(34,s.step*.42)),railW=9;
-  for(const side of [-1,1]){
-   const rx=x+side*railGap/2;
-   svg.append(svgEl('rect',{x:rx-railW/2+3,y:s.top+5,width:railW,height:s.bottom-s.top,rx:3,class:'rail-shadow'}));
-   svg.append(svgEl('rect',{x:rx-railW/2,y:s.top,width:railW,height:s.bottom-s.top,rx:3,class:'rail'}));
-   svg.append(svgEl('path',{d:`M ${rx-railW*.2} ${s.top+8} L ${rx-railW*.2} ${s.bottom-8}`,class:'rail-highlight'}));
-   svg.append(svgEl('path',{d:`M ${rx+railW*.3} ${s.top+8} L ${rx+railW*.3} ${s.bottom-8}`,class:'rail-edge'}));
-  }
-  s.yRows.forEach(y=>{
-   const x1=x-railGap/2+2,x2=x+railGap/2-2,h=8;
-   svg.append(svgEl('rect',{x:x1,y:y-h/2+3,width:x2-x1,height:h,rx:3,class:'rung-shadow'}));
-   svg.append(svgEl('rect',{x:x1,y:y-h/2,width:x2-x1,height:h,rx:3,class:'rung'}));
-   svg.append(svgEl('path',{d:`M ${x1+3} ${y-h/2+1.5} L ${x2-3} ${y-h/2+1.5}`,class:'rung-highlight'}));
-  });
+  const x=s.left+s.step*i;
+  drawRope(svg,`M ${x} ${s.bottom+2} C ${x-2} ${s.bottom-90} ${x+2} ${s.top+90} ${x} ${s.top}`);
  }
- // Separate random bridges connect neighboring ladders only at selected route rows.
+ // Random diagonal rope links join neighboring vertical ropes; their slopes change every game.
  s.yRows.forEach((y,r)=>{
   s.rungs[r].forEach(bridge=>{
-   const gap=Math.max(25,Math.min(34,s.step*.42));
-   const x1=s.left+s.step*bridge.col+gap/2,x2=s.left+s.step*(bridge.col+1)-gap/2,h=11;
-   const y1=y,y2=y+bridge.offset;
-   const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
-   svg.append(svgEl('rect',{x:x1,y:y1-h/2+4,width:len,height:h,rx:4,class:'rung-shadow',transform:`rotate(${angle} ${x1} ${y1})`}));
-   svg.append(svgEl('rect',{x:x1,y:y1-h/2,width:len,height:h,rx:4,class:'rung',transform:`rotate(${angle} ${x1} ${y1})`}));
-   svg.append(svgEl('path',{d:`M ${x1+5} ${y1-h/2+2} L ${x2-5} ${y2-h/2+2}`,class:'rung-highlight'}));
+   const x1=s.left+s.step*bridge.col,x2=s.left+s.step*(bridge.col+1);
+   const y2=y+bridge.offset;
+   const midX=(x1+x2)/2,midY=(y+y2)/2;
+   const curve=(rand(2)?1:-1)*Math.min(13,Math.abs(bridge.offset)*.35);
+   drawRope(svg,`M ${x1} ${y} Q ${midX} ${midY+curve} ${x2} ${y2}`);
   });
  });
  // Player names and a small person waiting at each starting point.
@@ -319,8 +303,8 @@ function animateCurrent(){
  $('ladderSvg').append(person);
  const start=path.getPointAtLength(0);
  person.setAttribute('transform','translate('+start.x+' '+start.y+')');
- $('turnLabel').textContent=names[turn]+'님이 사다리를 올라가는 중';
- $('message').className='message';$('message').textContent='사람이 사다리를 한 칸씩 타고 올라갑니다…';
+ $('turnLabel').textContent=names[turn]+'님이 밧줄을 타고 올라가는 중';
+ $('message').className='message';$('message').textContent='밧줄을 두 손과 다리로 붙잡고 올라갑니다…';
  const duration=2500,begin=performance.now();
  function climb(now){
   const t=Math.min(1,(now-begin)/duration),eased=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;

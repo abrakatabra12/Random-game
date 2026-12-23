@@ -40,18 +40,26 @@ button:not(:disabled):active{transform:scale(.98)}
 .game-status strong{color:var(--wine)}
 .board-wrap{width:100%;overflow-x:auto;border-radius:17px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 78%);padding:12px 8px}
 #ladderSvg{display:block;width:100%;min-width:600px;height:auto;overflow:visible}
-.rail{stroke:#c7aaa6;stroke-width:4;stroke-linecap:round}
-.rung{stroke:#b58b86;stroke-width:4;stroke-linecap:round}
-.top-box{fill:#fffdfa;stroke:#c9aaa4;stroke-width:2;rx:9}
-.top-box.open-win{fill:#f9e8c7;stroke:var(--gold);stroke-width:3}
-.top-box.open-lose{fill:#eee8e3;stroke:#a99a96;stroke-width:3}
-.box-text{font-size:15px;font-weight:900;fill:var(--wine);text-anchor:middle;dominant-baseline:middle}
+.rail-shadow{stroke:#8e6260;stroke-width:13;stroke-linecap:round}
+.rail{stroke:#c99d91;stroke-width:9;stroke-linecap:round}
+.rung-shadow{stroke:#8e6260;stroke-width:11;stroke-linecap:round}
+.rung{stroke:#d9b4a5;stroke-width:7;stroke-linecap:round}
+.top-box{fill:#fffdfa;stroke:#b98b7d;stroke-width:2.5;rx:8}
+.top-box.open-win{fill:#fff2d8;stroke:var(--gold);stroke-width:3}
+.top-box.open-lose{fill:#f0e9e4;stroke:#a99a96;stroke-width:3}
+.box-lid{fill:#d7b2a5;stroke:#a77b72;stroke-width:2;rx:4;transform-box:fill-box;transform-origin:center bottom;transition:transform .45s ease}
+.box-lid.open{transform:rotate(-38deg) translateY(-5px)}
+.box-ribbon{fill:#8e4a57;pointer-events:none}
+.box-text{font-size:16px;font-weight:950;fill:var(--wine);text-anchor:middle;dominant-baseline:middle}
 .box-text.lose{fill:#746967}
 .lane-name{font-size:14px;font-weight:800;fill:var(--ink);text-anchor:middle}
-.route{fill:none;stroke:var(--rose);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.route{fill:none;stroke:#a95d67;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
 .route.win{stroke:var(--gold)}
-.route.done{opacity:.35;stroke-width:4}
-.start-dot{fill:var(--wine);stroke:white;stroke-width:3}
+.route.done{opacity:.28;stroke-width:4}
+.climber{pointer-events:none;filter:drop-shadow(0 2px 2px #38252a55)}
+.climber-head{fill:#713541;stroke:#fffdfa;stroke-width:1.5}
+.climber-body,.climber-limb{fill:none;stroke:#713541;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.climber-limb{stroke-width:4.5}
 .action-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .action-row button{min-width:150px}
 .message{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:15px 6px 0;min-height:52px}
@@ -169,27 +177,38 @@ function svgEl(tag,attrs={},text){
  if(text!==undefined)e.textContent=text;
  return e;
 }
+function makeClimber(x,y,id){
+ const g=svgEl('g',{class:'climber',id,transform:'translate('+x+' '+y+')'});
+ g.append(svgEl('circle',{cx:0,cy:-19,r:6,class:'climber-head'}));
+ g.append(svgEl('path',{d:'M 0 -12 L 0 3 M 0 -7 L -9 -1 M 0 -7 L 9 -1 M 0 3 L -8 14 M 0 3 L 8 14',class:'climber-body'}));
+ return g;
+}
 function drawBoard(){
  const s=ladder,svg=$('ladderSvg');svg.innerHTML='';svg.setAttribute('viewBox','0 0 '+s.width+' 590');svg.style.width=s.width>900?s.width+'px':'100%';
- // Result boxes at the upper endpoints.
+ // Large, visible prize boxes above each ladder lane.
+ const boxW=Math.min(72,s.step*.78),boxH=66,boxY=15;
  for(let i=0;i<people;i++){
   const x=s.left+s.step*i;
-  svg.append(svgEl('rect',{x:x-31,y:18,width:62,height:54,rx:10,class:'top-box',id:'box'+i}));
-  svg.append(svgEl('text',{x,y:45,class:'box-text',id:'boxText'+i},'?'));
+  svg.append(svgEl('rect',{x:x-boxW/2,y:boxY+12,width:boxW,height:boxH-12,rx:7,class:'top-box',id:'box'+i}));
+  svg.append(svgEl('rect',{x:x-boxW/2-3,y:boxY+5,width:boxW+6,height:14,rx:4,class:'box-lid',id:'lid'+i}));
+  svg.append(svgEl('rect',{x:x-4,y:boxY+13,width:8,height:boxH-14,class:'box-ribbon'}));
+  svg.append(svgEl('text',{x,y:boxY+49,class:'box-text',id:'boxText'+i},'?'));
  }
- // Rails and horizontal rungs.
+ // Wooden-looking side rails, with shaded edges and rounded cross-rungs.
  for(let i=0;i<people;i++){
   const x=s.left+s.step*i;
+  svg.append(svgEl('line',{x1:x,y1:s.top,x2:x,y2:s.bottom,class:'rail-shadow'}));
   svg.append(svgEl('line',{x1:x,y1:s.top,x2:x,y2:s.bottom,class:'rail'}));
  }
  s.rungs.forEach((row,r)=>row.forEach(col=>{
   const x1=s.left+s.step*col,x2=s.left+s.step*(col+1),y=s.yRows[r];
+  svg.append(svgEl('line',{x1,y1:y+2,x2,y2:y+2,class:'rung-shadow'}));
   svg.append(svgEl('line',{x1,y1:y,x2,y2:y,class:'rung'}));
  }));
- // Player labels and starting dots.
+ // Player names and a small person waiting at each starting point.
  for(let i=0;i<people;i++){
   const x=s.left+s.step*i;
-  svg.append(svgEl('circle',{cx:x,cy:s.bottom+3,r:9,class:'start-dot'}));
+  svg.append(makeClimber(x,s.bottom+5,'startPerson'+i));
   svg.append(svgEl('text',{x,y:535,class:'lane-name'},names[i]));
  }
 }
@@ -212,14 +231,21 @@ function animateCurrent(){
  $('ladderSvg').append(path);
  const length=path.getTotalLength();
  path.style.strokeDasharray=length;path.style.strokeDashoffset=length;
- path.getBoundingClientRect();
- path.style.transition='stroke-dashoffset 1.8s cubic-bezier(.35,.05,.2,1)';
- path.style.strokeDashoffset='0';
+ const person=makeClimber(0,0,'movingClimber');
+ $('ladderSvg').append(person);
+ const start=path.getPointAtLength(0);
+ person.setAttribute('transform','translate('+start.x+' '+start.y+')');
  $('turnLabel').textContent=names[turn]+'님이 사다리를 올라가는 중';
- $('message').className='message';$('message').textContent='사다리를 따라 위로 올라가고 있어요…';
- window.setTimeout(()=>{
-  const box=$('box'+p.end),boxText=$('boxText'+p.end);
-  box.classList.add(win?'open-win':'open-lose');
+ $('message').className='message';$('message').textContent='사람이 사다리를 한 칸씩 타고 올라갑니다…';
+ const duration=2500,begin=performance.now();
+ function climb(now){
+  const t=Math.min(1,(now-begin)/duration),eased=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const distance=length*eased,point=path.getPointAtLength(distance);
+  path.style.strokeDashoffset=String(length-distance);
+  person.setAttribute('transform','translate('+point.x+' '+point.y+')');
+  if(t<1){requestAnimationFrame(climb);return;}
+  const box=$('box'+p.end),boxText=$('boxText'+p.end),lid=$('lid'+p.end);
+  box.classList.add(win?'open-win':'open-lose');lid.classList.add('open');
   boxText.textContent=win?'당첨':'꽝';
   if(!win)boxText.classList.add('lose');
   path.classList.add('done');
@@ -231,7 +257,8 @@ function animateCurrent(){
   turn++;animating=false;
   if(turn>=people){finishGame();}
   else{$('nextBtn').disabled=false;$('nextBtn').textContent=names[turn]+' 출발하기';}
- },1900);
+ }
+ requestAnimationFrame(climb);
 }
 function finishGame(){
  $('nextBtn').classList.add('hidden');$('resetBtn').classList.remove('hidden');

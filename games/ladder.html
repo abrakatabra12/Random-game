@@ -165,7 +165,11 @@ function makeLadder(){
  for(let r=0;r<rows;r++){
   const row=[];let col=0;
   while(col<people-1){
-   if(rand(100)<34){row.push(col);col+=2;}else col++;
+   if(rand(100)<48){
+    // Each bridge is slanted up or down, so routes can dip and climb instead of forming a flat grid.
+    const offset=[-24,-18,-12,12,18,24][rand(6)];
+    row.push({col,offset});col+=2;
+   }else col++;
   }
   rungs.push(row);
  }
@@ -173,10 +177,18 @@ function makeLadder(){
  for(let start=0;start<people;start++){
   let lane=start,d='M '+(left+step*lane)+' '+bottom;
   for(let r=rows-1;r>=0;r--){
-   const y=yRows[r],hasLeft=lane>0&&rungs[r].includes(lane-1),hasRight=lane<people-1&&rungs[r].includes(lane);
-   if(hasLeft){d+=' L '+(left+step*lane)+' '+y+' L '+(left+step*(lane-1))+' '+y;lane--;}
-   else if(hasRight){d+=' L '+(left+step*lane)+' '+y+' L '+(left+step*(lane+1))+' '+y;lane++;}
-   else d+=' L '+(left+step*lane)+' '+y;
+   const y=yRows[r];
+   const leftBridge=lane>0?rungs[r].find(b=>b.col===lane-1):null;
+   const rightBridge=lane<people-1?rungs[r].find(b=>b.col===lane):null;
+   if(leftBridge){
+    const targetY=y+leftBridge.offset;
+    d+=' L '+(left+step*lane)+' '+(y+leftBridge.offset)+' L '+(left+step*(lane-1))+' '+y;
+    lane--;
+   }else if(rightBridge){
+    const targetY=y+rightBridge.offset;
+    d+=' L '+(left+step*lane)+' '+y+' L '+(left+step*(lane+1))+' '+targetY;
+    lane++;
+   }else d+=' L '+(left+step*lane)+' '+y;
   }
   d+=' L '+(left+step*lane)+' '+top;
   paths.push({start,end:lane,d});
@@ -264,12 +276,14 @@ function drawBoard(){
  }
  // Separate random bridges connect neighboring ladders only at selected route rows.
  s.yRows.forEach((y,r)=>{
-  s.rungs[r].forEach(col=>{
+  s.rungs[r].forEach(bridge=>{
    const gap=Math.max(25,Math.min(34,s.step*.42));
-   const x1=s.left+s.step*col+gap/2,x2=s.left+s.step*(col+1)-gap/2,h=11;
-   svg.append(svgEl('rect',{x:x1-1,y:y-h/2+4,width:x2-x1+2,height:h,rx:4,class:'rung-shadow'}));
-   svg.append(svgEl('rect',{x:x1-1,y:y-h/2,width:x2-x1+2,height:h,rx:4,class:'rung'}));
-   svg.append(svgEl('path',{d:`M ${x1+5} ${y-h/2+2} L ${x2-5} ${y-h/2+2}`,class:'rung-highlight'}));
+   const x1=s.left+s.step*bridge.col+gap/2,x2=s.left+s.step*(bridge.col+1)-gap/2,h=11;
+   const y1=y,y2=y+bridge.offset;
+   const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
+   svg.append(svgEl('rect',{x:x1,y:y1-h/2+4,width:len,height:h,rx:4,class:'rung-shadow',transform:`rotate(${angle} ${x1} ${y1})`}));
+   svg.append(svgEl('rect',{x:x1,y:y1-h/2,width:len,height:h,rx:4,class:'rung',transform:`rotate(${angle} ${x1} ${y1})`}));
+   svg.append(svgEl('path',{d:`M ${x1+5} ${y1-h/2+2} L ${x2-5} ${y2-h/2+2}`,class:'rung-highlight'}));
   });
  });
  // Player names and a small person waiting at each starting point.

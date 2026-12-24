@@ -60,6 +60,29 @@ button{font:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.wrap{padding:20px 14px 40px}.panel{padding:17px}.ball{box-shadow:inset 0 -2px 0 #00000015,0 2px 5px #00000012}.balls{gap:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* 3D lottery drawing machine */
+.draw-machine{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 8px 12px;perspective:900px}
+.machine-top{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:228px;width:min(100%,430px);padding:0 18px}
+.globe{width:208px;height:208px;flex:0 0 208px;position:relative;z-index:2;border:10px solid #9eaaa8;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 28% 19%,#ffffffd9 0 4%,#e5f0efb8 12%,#a9c4c2a8 38%,#527271c9 76%,#263f40ed 100%);box-shadow:inset 13px 10px 20px #ffffffd9,inset -22px -24px 30px #142e30a8,0 13px 18px #392c2938,0 0 0 3px #d7dfdd,0 0 0 6px #71817f;transform:rotateX(3deg);transform-style:preserve-3d}
+.globe:before{content:"";position:absolute;z-index:5;inset:5px 9px 8px 7px;border-radius:50%;border:2px solid #ffffff8c;background:linear-gradient(132deg,#ffffff54 0%,#ffffff08 27%,transparent 52%,#172d2d24 100%);box-shadow:inset 8px 6px 12px #ffffff66;pointer-events:none}
+.globe:after{content:"";position:absolute;z-index:6;left:18%;top:8%;width:34%;height:13%;border-radius:50%;background:#ffffff70;filter:blur(7px);transform:rotate(-34deg);pointer-events:none}
+.mix-ball{position:absolute;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 1px #0005;background:radial-gradient(circle at 30% 22%,#fff 0 4%,#ffe78b 12%,#f5c94c 40%,#9e5d08 100%);box-shadow:inset -4px -5px 7px #0005,inset 2px 3px 5px #ffffffa0,0 3px 5px #0005}
+.mix-ball:nth-child(1){left:24%;top:22%}.mix-ball:nth-child(2){left:53%;top:19%}.mix-ball:nth-child(3){left:67%;top:39%}.mix-ball:nth-child(4){left:38%;top:45%}.mix-ball:nth-child(5){left:17%;top:57%}.mix-ball:nth-child(6){left:55%;top:63%}.mix-ball:nth-child(7){left:73%;top:67%}.mix-ball:nth-child(8){left:36%;top:76%}.mix-ball:nth-child(9){left:48%;top:34%}.mix-ball:nth-child(10){left:13%;top:37%}.mix-ball:nth-child(11){left:68%;top:22%}.mix-ball:nth-child(12){left:27%;top:72%}
+.globe.mixing .mix-ball{animation:mixing .42s ease-in-out infinite alternate}
+.globe.mixing .mix-ball:nth-child(2n){animation-delay:-.19s}.globe.mixing .mix-ball:nth-child(3n){animation-delay:-.31s}
+@keyframes mixing{from{translate:-9px -6px;rotate:-18deg}to{translate:10px 8px;rotate:22deg}}
+.machine-outlet{position:relative;z-index:3;width:82px;height:110px;margin:0 0 -7px -18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:drop-shadow(0 8px 5px #352b2b35)}
+.outlet-neck{width:46px;height:65px;margin-bottom:-3px;border:7px solid #788583;border-bottom:0;border-radius:12px 12px 4px 4px;background:linear-gradient(90deg,#354342,#d8e0dd 22%,#83918f 48%,#e2e7e4 72%,#3c4c4b);box-shadow:inset 0 0 8px #17252499}
+.outlet-mouth{width:78px;height:28px;border:7px solid #7d8987;border-radius:8px 8px 15px 15px;background:linear-gradient(180deg,#263635,#9aa7a4 28%,#43504f 100%);box-shadow:inset 0 4px 5px #101b1b99,0 3px 0 #e1e5e2}
+.machine-base{position:relative;z-index:1;width:290px;margin-top:-1px;padding:20px 12px 16px;text-align:center;color:#f5eee6;font-size:12px;font-weight:900;letter-spacing:3px;border:1px solid #53615f;border-radius:13px 13px 23px 23px;background:linear-gradient(100deg,#263433 0%,#84928f 15%,#465452 31%,#aab4b0 50%,#465452 69%,#82908d 85%,#263433 100%);box-shadow:inset 0 5px 8px #ffffff55,inset 0 -8px 12px #111d1dcc,0 9px 0 #34413f,0 16px 20px #3e302b30}
+.machine-base:before{content:"";display:block;width:54px;height:7px;margin:-12px auto 12px;border-radius:5px;background:linear-gradient(90deg,#34413f,#d2d9d5,#34413f);box-shadow:0 2px 2px #1117}
+.draw-status{min-height:18px;margin:23px 0 0;color:var(--muted);font-size:12px;text-align:center;opacity:.65}
+.draw-status.active{opacity:1;color:var(--wine);font-weight:800}
+.ball.rolling{animation:ballRelease .58s cubic-bezier(.2,.75,.25,1) both}
+@keyframes ballRelease{0%{opacity:0;transform:translate(-38px,-95px) scale(.55)}48%{opacity:1;transform:translate(-13px,-30px) scale(1.08)}78%{transform:translate(4px,4px) scale(.96)}100%{opacity:1;transform:translate(0,0) scale(1)}}
+@media(max-width:560px){.machine-top{min-height:190px;padding:0 5px}.globe{width:174px;height:174px;flex-basis:174px;border-width:8px}.mix-ball{width:23px;height:23px;font-size:9px}.machine-outlet{width:65px;height:92px;margin-left:-13px}.outlet-neck{width:38px;height:52px;border-width:6px}.outlet-mouth{width:65px;height:24px;border-width:6px}.machine-base{width:250px}}
+
 </style>
 </head>
 <body>

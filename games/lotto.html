@@ -61,55 +61,16 @@ button{font:inherit}
 @media(max-width:560px){.wrap{padding:20px 14px 40px}.panel{padding:17px}.ball{box-shadow:inset 0 -2px 0 #00000015,0 2px 5px #00000012}.balls{gap:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* Realistic Venus-style lottery machine and physical ball simulation */
-.draw-machine{display:flex;flex-direction:column;align-items:center;padding:20px 8px 12px;perspective:1100px}
-.machine-top{position:relative;width:min(100%,430px);height:286px;display:flex;align-items:flex-start;justify-content:center}
-.globe{position:relative;z-index:2;width:236px;height:236px;flex:0 0 236px;overflow:hidden;border:9px solid #b9c7c9;border-radius:50%;background:radial-gradient(ellipse at 31% 19%,#f9ffff 0,#d8e8e9 9%,#9bb9bd 24%,#54767c 62%,#203e46 100%);box-shadow:inset 12px 10px 22px #ffffffd9,inset -19px -21px 30px #142f35a8,0 9px 16px #202d3440,0 0 0 3px #e5eceb,0 0 0 6px #73888b;transform:translateY(2px);isolation:isolate}
-.globe:before{content:"";position:absolute;z-index:4;inset:5px;border:2px solid #ffffff91;border-radius:50%;background:linear-gradient(125deg,#ffffff50 0%,#ffffff0b 30%,transparent 55%,#102c3428 100%);box-shadow:inset 7px 6px 12px #ffffff70;pointer-events:none}
-.globe:after{content:"";position:absolute;z-index:5;left:17%;top:7%;width:39%;height:12%;border-radius:50%;background:#ffffff8a;filter:blur(8px);transform:rotate(-34deg);pointer-events:none}
-#mixCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
-.globe-glint{position:absolute;z-index:6;right:12%;bottom:15%;width:17%;height:7%;border-radius:50%;background:#ffffff42;filter:blur(5px);transform:rotate(-48deg);pointer-events:none}
-.frame-post{position:absolute;z-index:1;top:49px;width:17px;height:174px;border:1px solid #697d80;border-radius:8px;background:linear-gradient(90deg,#334e55,#d9e1df 28%,#83999b 52%,#eef2ef 74%,#405b62);box-shadow:0 3px 5px #1d34383d}
-.frame-post.left{left:calc(50% - 137px);transform:rotate(-9deg)}
-.frame-post.right{right:calc(50% - 137px);transform:rotate(9deg)}
-.outlet-assembly{position:absolute;z-index:7;left:50%;bottom:-9px;width:84px;height:94px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 5px 5px #182e3540)}
-.outlet-collar{width:57px;height:18px;border:5px solid #7f9293;border-radius:9px 9px 4px 4px;background:linear-gradient(90deg,#344b50,#e5ece8 25%,#82999a 52%,#e8eeeb 75%,#3a555b)}
-.outlet-tube{position:relative;width:43px;height:56px;margin-top:-2px;border-left:6px solid #9aabad;border-right:6px solid #627b7f;background:linear-gradient(90deg,#e9f4f2a8,#9ab7b9a8 45%,#eaf3f1a8);box-shadow:inset 5px 0 6px #ffffff8a,inset -5px 0 6px #29464b55}
-.outlet-joint{width:64px;height:13px;margin-top:-1px;border:4px solid #829698;border-radius:5px 5px 10px 10px;background:linear-gradient(90deg,#334e54,#d9e2df 28%,#738a8d 60%,#e6ece9)}
-.release-ball{position:absolute;left:50%;top:3px;width:16px;height:16px;border-radius:50%;opacity:0;transform:translate(-50%,-20px);box-shadow:inset -2px -3px 4px #0005,inset 2px 2px 3px #ffffffa0,0 2px 4px #0005}
-.release-ball.yellow{background:radial-gradient(circle at 30% 24%,#fff8a9,#f4c329 48%,#b8790b)}
-.release-ball.blue{background:radial-gradient(circle at 30% 24%,#d8efff,#4a9ce7 48%,#164e9b)}
-.release-ball.red{background:radial-gradient(circle at 30% 24%,#ffdada,#ed6267 48%,#a9162a)}
-.release-ball.gray{background:radial-gradient(circle at 30% 24%,#fff,#aeb5bf 48%,#626a76)}
-.release-ball.green{background:radial-gradient(circle at 30% 24%,#e0ffe4,#62c77d 48%,#167143)}
-.release-ball.release{animation:travelTube .72s cubic-bezier(.2,.7,.25,1) both}
-@keyframes travelTube{0%{opacity:0;top:-8px;transform:translate(-50%,-12px) scale(.8)}22%{opacity:1}65%{top:27px;transform:translate(-50%,0) scale(1)}100%{opacity:0;top:48px;transform:translate(-50%,8px) scale(.92)}}
-.machine-base{position:relative;z-index:3;width:304px;margin-top:-1px;padding:0 13px 12px;border:1px solid #173d62;border-radius:13px 13px 23px 23px;background:linear-gradient(100deg,#092b4d 0%,#17619a 17%,#0b3d69 38%,#2677ac 52%,#0b3d69 69%,#17619a 86%,#092b4d 100%);box-shadow:inset 0 5px 8px #ffffff42,inset 0 -9px 14px #031a30a8,0 8px 0 #082846,0 15px 21px #26383d38}
-.base-top{height:17px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;border-bottom:1px solid #8ab5cf66}
-.base-screw{width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#8a9da5 55%,#263d49)}
-.base-label{font-size:8px;letter-spacing:2px;color:#dcecf3;font-weight:900}
-.base-face{height:37px;display:flex;align-items:center;justify-content:center;gap:12px;color:#eaf5f9}
-.base-display{font-size:11px;font-weight:900;letter-spacing:4px;text-shadow:0 1px 2px #001b32}
-.base-light{width:6px;height:6px;border-radius:50%;background:#8de2d0;box-shadow:0 0 7px #8de2d0}
-.base-foot{height:7px;margin:0 12px;border-radius:0 0 7px 7px;background:linear-gradient(90deg,#071e35,#456c83 50%,#071e35);box-shadow:0 4px 5px #14272d40}
-.draw-status{min-height:18px;margin:20px 0 0;color:var(--muted);font-size:12px;text-align:center;opacity:.65}
-.draw-status.active{opacity:1;color:var(--wine);font-weight:800}
-.ball.rolling{animation:ballRelease .58s cubic-bezier(.2,.75,.25,1) both}
-@keyframes ballRelease{0%{opacity:0;transform:translate(-38px,-95px) scale(.55)}48%{opacity:1;transform:translate(-13px,-30px) scale(1.08)}78%{transform:translate(4px,4px) scale(.96)}100%{opacity:1;transform:translate(0,0) scale(1)}}
-@media(max-width:560px){.machine-top{height:254px}.globe{width:208px;height:208px;flex-basis:208px;border-width:8px}.frame-post{top:42px;height:154px;width:14px}.frame-post.left{left:calc(50% - 121px)}.frame-post.right{right:calc(50% - 121px)}.outlet-assembly{height:82px}.outlet-tube{height:48px}.machine-base{width:274px}}
-
-/* Restore the original horizontal result row and classic lottery balls */
-.ball-slots{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,12px);flex-wrap:nowrap;width:100%}
-.ball-slot{width:clamp(35px,8vw,52px);height:clamp(35px,8vw,52px);flex:0 0 auto;border:1px dashed #d9cbc4;border-radius:50%;background:#faf6f0;display:grid;place-items:center}
-.ball{width:clamp(35px,8vw,52px);height:clamp(35px,8vw,52px);border-radius:50%;display:grid;place-items:center;position:static;isolation:auto;overflow:visible;color:white;font-size:clamp(14px,3vw,19px);font-weight:900;text-shadow:none;box-shadow:inset 0 -3px 0 #00000015,0 3px 7px #00000012;animation:pop .35s both}
-.ball:before{display:none}
-.ball.yellow{background:linear-gradient(145deg,#ffd95b,#f0aa16);color:#4d3510}
-.ball.blue{background:linear-gradient(145deg,#6db7fa,#2673d5)}
-.ball.red{background:linear-gradient(145deg,#ff8585,#e13d46)}
-.ball.gray{background:linear-gradient(145deg,#c4c8ce,#777f89)}
-.ball.green{background:linear-gradient(145deg,#8bdc9b,#2e9b5b)}
-@media(max-width:560px){.ball-slots{gap:5px}.ball-slot{width:clamp(33px,11vw,44px);height:clamp(33px,11vw,44px)}.ball{width:clamp(33px,11vw,44px);height:clamp(33px,11vw,44px);box-shadow:inset 0 -2px 0 #00000015,0 2px 5px #00000012}}
-
+/* Classic lotto number balls */
+.balls{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,12px);flex-wrap:nowrap;width:100%}
+.ball{width:clamp(38px,8vw,54px);height:clamp(38px,8vw,54px);border-radius:50%;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;color:white;font-size:clamp(14px,3vw,19px);font-weight:900;text-shadow:0 1px 1px #0005;box-shadow:inset -5px -7px 10px #0004,inset 3px 4px 8px #ffffff85,0 5px 9px #0003;animation:pop .35s both}
+.ball:before{content:"";position:absolute;z-index:1;left:17%;top:10%;width:35%;height:22%;border-radius:50%;background:linear-gradient(180deg,#ffffffd9,#ffffff15);filter:blur(1px);transform:rotate(-32deg);pointer-events:none}
+.ball.yellow{background:radial-gradient(circle at 30% 23%,#fff9 0 5%,#ffe889 13%,#ffc928 42%,#d88b08 100%);color:#49300a}
+.ball.blue{background:radial-gradient(circle at 30% 23%,#fff9 0 5%,#b7e0ff 13%,#58a7f4 42%,#1552a9 100%)}
+.ball.red{background:radial-gradient(circle at 30% 23%,#fff9 0 5%,#ffc0c0 13%,#f46b70 42%,#b7192a 100%)}
+.ball.gray{background:radial-gradient(circle at 30% 23%,#fff9 0 5%,#f0f2f4 13%,#aeb5bf 42%,#626a76 100%)}
+.ball.green{background:radial-gradient(circle at 30% 23%,#fff9 0 5%,#c4f4cb 13%,#68c982 42%,#197743 100%)}
+@media(max-width:560px){.balls{gap:5px}.ball{width:clamp(33px,11vw,44px);height:clamp(33px,11vw,44px);box-shadow:inset -3px -4px 6px #0004,inset 2px 3px 5px #ffffff85,0 3px 6px #0003}}
 </style>
 </head>
 <body>
@@ -136,15 +97,6 @@ button{font:inherit}
   <section class="panel">
     <h2>02. 추첨 결과</h2>
     <p class="sub">각 게임은 서로 독립적으로 1~45 중 6개 번호를 추첨합니다.</p>
-    <div class="draw-machine" aria-label="로또 6/45 비너스형 추첨기">
-  <div class="machine-top">
-    <div class="frame-post left"></div><div class="frame-post right"></div>
-    <div class="globe" id="globe" aria-hidden="true"><canvas id="mixCanvas"></canvas><div class="globe-glint"></div></div>
-    <div class="outlet-assembly" aria-hidden="true"><div class="outlet-collar"></div><div class="outlet-tube"><span id="releaseBall" class="release-ball"></span></div><div class="outlet-joint"></div></div>
-  </div>
-  <div class="machine-base"><div class="base-top"><span class="base-screw"></span><span class="base-label">LOTTO 6 / 45</span><span class="base-screw"></span></div><div class="base-face"><span class="base-light"></span><span class="base-display">VENUS</span><span class="base-light"></span></div><div class="base-foot"></div></div>
-  <p class="draw-status" id="drawStatus" aria-live="polite">추첨 버튼을 누르면 공이 섞이기 시작합니다.</p>
-</div>
     <div id="results" class="results" aria-live="polite">
       <div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>
     </div>
@@ -173,26 +125,13 @@ function makeHybridNumbers(freq){const pool=Array.from({length:45},(_,i)=>i+1),p
 function buildLowOverlapGames(count,freq){const chosen=[];for(let game=0;game<count;game++){let best=null,bestScore=Infinity;for(let attempt=0;attempt<40;attempt++){const candidate=makeHybridNumbers(freq);const overlap=chosen.reduce((sum,previous)=>sum+candidate.filter(n=>previous.includes(n)).length,0);if(overlap<bestScore){best=candidate;bestScore=overlap}if(bestScore===0)break}chosen.push(best)}return chosen}
 function colorClass(n){return n<=10?'yellow':n<=20?'blue':n<=30?'red':n<=40?'gray':'green'}
 function updateCount(){$('count').textContent=gameCount;$('minus').disabled=gameCount<=1;$('plus').disabled=gameCount>=5}
-function render(){const root=$('results');root.innerHTML='';if(!latest.length){root.innerHTML='<div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>';$('copyAll').disabled=true;return}latest.forEach((numbers,index)=>{const card=document.createElement('article');card.className='result-card';const head=document.createElement('div');head.className='result-head';const label=document.createElement('strong');label.textContent=(index+1)+'게임';head.append(label);const slots=document.createElement('div');slots.className='ball-slots';numbers.forEach((number,i)=>{const slot=document.createElement('span');slot.className='ball-slot';slot.dataset.number=number;slot.setAttribute('aria-label',(i+1)+'번째 공');slots.append(slot)});card.append(head,slots);root.append(card)});$('copyAll').disabled=false}
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function render(){const root=$('results');root.innerHTML='';if(!latest.length){root.innerHTML='<div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>';$('copyAll').disabled=true;return}latest.forEach((numbers,index)=>{const card=document.createElement('article');card.className='result-card';const head=document.createElement('div');head.className='result-head';const label=document.createElement('strong');label.textContent=(index+1)+'게임';head.append(label);const balls=document.createElement('div');balls.className='balls';numbers.forEach((number,i)=>{const ball=document.createElement('span');ball.className='ball '+colorClass(number);ball.textContent=number;ball.style.animationDelay=(i*65)+'ms';balls.append(ball)});card.append(head,balls);root.append(card)});$('copyAll').disabled=false}
 let drawSequence=0;
-const mixCanvas=$('mixCanvas'),mixCtx=mixCanvas.getContext('2d');
-let mixBalls=[],mixRunning=false,mixFrame=0,mixLast=0,mixWidth=0,mixHeight=0;
-const ballPalette=n=>n<=10?['#fff29b','#f5c52d','#b8790b','#4b3508']:n<=20?['#e2f3ff','#65b4f3','#1855a2','#ffffff']:n<=30?['#ffe0e0','#f16c70','#a91f2c','#ffffff']:n<=40?['#ffffff','#b9c0c8','#68717d','#26313d']:['#e3ffe8','#72cf88','#197746','#ffffff'];
-function initMixBalls(){const box=$('globe').getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);mixWidth=box.width;mixHeight=box.height;mixCanvas.width=Math.round(mixWidth*dpr);mixCanvas.height=Math.round(mixHeight*dpr);mixCtx.setTransform(dpr,0,0,dpr,0,0);const R=Math.min(mixWidth,mixHeight)/2-17,r=Math.max(5.1,Math.min(6.7,R/15));mixBalls=[];for(let n=1;n<=45;n++){let x=0,y=0,tries=0;do{x=(Math.random()*2-1)*(R-r);y=(Math.random()*2-1)*(R-r);tries++}while((x*x+y*y>(R-r)*(R-r)||mixBalls.some(b=>(b.x-x)**2+(b.y-y)**2<(r*2.08)**2))&&tries<1600);mixBalls.push({n,x,y,vx:(Math.random()-.5)*15,vy:(Math.random()-.5)*15,r,spin:Math.random()*6.28})}drawMixBalls()}
-function drawMixBalls(){if(!mixCtx||!mixWidth)return;const ctx=mixCtx,cx=mixWidth/2,cy=mixHeight/2;ctx.clearRect(0,0,mixWidth,mixHeight);for(const b of mixBalls){const colors=ballPalette(b.n),g=ctx.createRadialGradient(b.x-b.r*.36,b.y-b.r*.43,b.r*.06,b.x+b.r*.08,b.y+b.r*.12,b.r*1.18);g.addColorStop(0,colors[0]);g.addColorStop(.48,colors[1]);g.addColorStop(1,colors[2]);ctx.save();ctx.translate(cx+b.x,cy+b.y);ctx.rotate(b.spin);ctx.shadowColor='#10242b88';ctx.shadowBlur=3;ctx.shadowOffsetX=1;ctx.shadowOffsetY=2;ctx.beginPath();ctx.arc(0,0,b.r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=.55;ctx.strokeStyle='#ffffff80';ctx.stroke();ctx.fillStyle=colors[3];ctx.font='900 '+Math.max(5.3,b.r*.92)+'px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(b.n),0,.35);ctx.beginPath();ctx.ellipse(-b.r*.28,-b.r*.43,b.r*.2,b.r*.09,-.5,0,Math.PI*2);ctx.fillStyle='#ffffffa8';ctx.fill();ctx.restore()}}
-function stepMix(ts){if(!mixRunning)return;const dt=Math.min(.032,(ts-mixLast)/1000||.016);mixLast=ts;const R=Math.min(mixWidth,mixHeight)/2-17,air=1;for(const b of mixBalls){const x=b.x,y=b.y,dist=Math.hypot(x,y)||1;if(mixRunning){const swirl=118,radial=dist>R*.78?-42:16;b.vx+=(-y/dist*swirl+x/dist*radial+(Math.random()-.5)*115)*dt;b.vy+=(x/dist*swirl+y/dist*radial-18+(Math.random()-.5)*125)*dt;b.vx*=.997;b.vy*=.997}else{b.vy+=28*dt;b.vx*=.985;b.vy*=.985}b.x+=b.vx*dt;b.y+=b.vy*dt;b.spin+=Math.hypot(b.vx,b.vy)*dt*.12;const d=Math.hypot(b.x,b.y),limit=R-b.r;if(d>limit){const nx=b.x/d,ny=b.y/d;b.x=nx*limit;b.y=ny*limit;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=(1.72*vn)*nx;b.vy-=(1.72*vn)*ny}}}for(let i=0;i<mixBalls.length;i++)for(let j=i+1;j<mixBalls.length;j++){const a=mixBalls[i],b=mixBalls[j],dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r+0.25,d2=dx*dx+dy*dy;if(d2>0&&d2<min*min){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,overlap=min-d;a.x-=nx*overlap*.5;a.y-=ny*overlap*.5;b.x+=nx*overlap*.5;b.y+=ny*overlap*.5;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-(1+.84)*rel*.5;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny}}}drawMixBalls();mixFrame=requestAnimationFrame(stepMix)}
-function setMixing(on){const globe=$('globe');globe.classList.toggle('mixing',on);if(on&&!mixRunning){mixRunning=true;mixLast=0;mixFrame=requestAnimationFrame(stepMix)}else if(!on&&mixRunning){mixRunning=false;cancelAnimationFrame(mixFrame);for(const b of mixBalls){b.vx*=.22;b.vy*=.22}drawMixBalls()}}
-function removeDrawnBall(number){mixBalls=mixBalls.filter(b=>b.n!==number);drawMixBalls()}
-function colorClass(n){return n<=10?'yellow':n<=20?'blue':n<=30?'red':n<=40?'gray':'green'}
-function updateCount(){$('count').textContent=gameCount;$('minus').disabled=gameCount<=1;$('plus').disabled=gameCount>=5}
-function render(){const root=$('results');root.innerHTML='';if(!latest.length){root.innerHTML='<div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>';$('copyAll').disabled=true;return}latest.forEach((numbers,index)=>{const card=document.createElement('article');card.className='result-card';const head=document.createElement('div');head.className='result-head';const label=document.createElement('strong');label.textContent=(index+1)+'게임';head.append(label);const slots=document.createElement('div');slots.className='ball-slots';numbers.forEach((number,i)=>{const slot=document.createElement('span');slot.className='ball-slot';slot.dataset.number=number;slot.setAttribute('aria-label',(i+1)+'번째 공');slots.append(slot)});card.append(head,slots);root.append(card)});$('copyAll').disabled=false}
-async function playDrawAnimation(sequence){const status=$('drawStatus'),release=$('releaseBall');for(let game=0;game<latest.length;game++){if(sequence!==drawSequence)return;const slots=$('results').children[game].querySelectorAll('.ball-slot');setMixing(true);status.classList.add('active');status.textContent=(game+1)+'게임 공 섞는 중...';await wait(2400);if(sequence!==drawSequence)return;for(let i=0;i<6;i++){if(sequence!==drawSequence)return;const number=latest[game][i];status.textContent=(game+1)+'게임 · '+(i+1)+'번째 공 배출';setMixing(false);removeDrawnBall(number);release.className='release-ball '+colorClass(number)+' release';await wait(720);release.className='release-ball';const ball=document.createElement('span');ball.className='ball '+colorClass(number)+' rolling';ball.textContent=number;slots[i].append(ball);if(i<5){await wait(160);setMixing(true);await wait(520);setMixing(false)}}if(game<latest.length-1){await wait(450);initMixBalls()}}status.classList.remove('active');status.textContent='추첨 완료! 행운의 번호 6개가 나왔습니다.'}
-async function draw()async function draw(){const button=$('draw');button.disabled=true;const sequence=++drawSequence;try{const draws=await loadHistory(),freq=Array(46).fill(0);draws.forEach(([,nums])=>nums.forEach(n=>freq[n]++));latest=buildLowOverlapGames(gameCount,freq)}catch(error){latest=buildLowOverlapGames(gameCount,Array(46).fill(0))}initMixBalls();render();try{await playDrawAnimation(sequence)}finally{if(sequence===drawSequence)button.disabled=false}}
+async function draw(){const button=$('draw');button.disabled=true;++drawSequence;try{const draws=await loadHistory(),freq=Array(46).fill(0);draws.forEach(([,nums])=>nums.forEach(n=>freq[n]++));latest=buildLowOverlapGames(gameCount,freq)}catch(error){latest=buildLowOverlapGames(gameCount,Array(46).fill(0))}render();button.disabled=false}
 function showToast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$('toast').classList.remove('show'),1800)}
 async function copyResults(){if(!latest.length)return;const value=latest.map((nums,i)=>(i+1)+'게임: '+nums.join(', ')).join('\n');try{await navigator.clipboard.writeText(value);showToast('추첨 결과를 복사했어요.')}catch(error){const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();showToast(ok?'추첨 결과를 복사했어요.':'복사에 실패했어요. 다시 시도해 주세요.')}}
-$('minus').addEventListener('click',()=>{gameCount=Math.max(1,gameCount-1);updateCount()});$('plus').addEventListener('click',()=>{gameCount=Math.min(5,gameCount+1);updateCount()});$('draw').addEventListener('click',draw);$('reset').addEventListener('click',()=>{drawSequence++;$('draw').disabled=false;setMixing(false);initMixBalls();$('drawStatus').classList.remove('active');$('drawStatus').textContent='추첨 버튼을 누르면 공이 섞이기 시작합니다.';latest=[];render();showToast('결과를 초기화했어요.')});$('copyAll').addEventListener('click',copyResults);updateCount();
-initMixBalls();window.addEventListener('resize',()=>{if(!mixRunning)initMixBalls()});
+$('minus').addEventListener('click',()=>{gameCount=Math.max(1,gameCount-1);updateCount()});$('plus').addEventListener('click',()=>{gameCount=Math.min(5,gameCount+1);updateCount()});$('draw').addEventListener('click',draw);$('reset').addEventListener('click',()=>{drawSequence++;$('draw').disabled=false;latest=[];render();showToast('결과를 초기화했어요.')});$('copyAll').addEventListener('click',copyResults);updateCount();
+
 </script>
 </body>
 </html>

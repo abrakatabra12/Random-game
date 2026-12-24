@@ -59,7 +59,7 @@ button{font:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.wrap{padding:20px 14px 40px}.panel{padding:17px}.ball{box-shadow:inset 0 -2px 0 #00000015,0 2px 5px #00000012}.balls{gap:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
+.strategy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.strategy-option{position:relative}.strategy-option input{position:absolute;opacity:0;pointer-events:none}.strategy-option label{display:flex;flex-direction:column;gap:5px;height:100%;padding:13px 12px;border:1px solid var(--line);border-radius:13px;background:#fff;cursor:pointer}.strategy-option input:checked+label{border-color:var(--wine);background:#f8eff0;box-shadow:inset 0 0 0 1px var(--wine)}.strategy-option strong{font-size:13px;color:var(--wine)}.strategy-option small{font-size:11px;line-height:1.45;color:var(--muted)}.stats-controls{display:flex;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}.stats-controls label{font-size:12px;color:var(--muted)}.stats-controls select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);font:inherit}.data-status{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.5}@media(max-width:560px){.strategy-grid{grid-template-columns:1fr}.strategy-option label{padding:11px 12px}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -70,7 +70,19 @@ button{font:inherit}
     <p>1부터 45까지, 행운의 번호 6개를 뽑아보세요.</p>
   </header>
   <section class="panel">
-    <h2>01. 추첨할 게임 수</h2>
+    <h2>01. 번호 생성 방식</h2>
+    <p class="sub">원하는 방식으로 번호를 만들어 보세요.</p>
+    <div class="strategy-grid">
+      <div class="strategy-option"><input type="radio" name="strategy" id="strategy-random" value="random" checked><label for="strategy-random"><strong>완전 무작위</strong><small>과거 기록과 관계없이 번호 추첨</small></label></div>
+      <div class="strategy-option"><input type="radio" name="strategy" id="strategy-stats" value="stats"><label for="strategy-stats"><strong>과거 통계형</strong><small>최근 당첨 빈도를 가중치로 반영</small></label></div>
+      <div class="strategy-option"><input type="radio" name="strategy" id="strategy-unique" value="unique"><label for="strategy-unique"><strong>중복 최소화형</strong><small>여러 게임 사이 번호 중복 없이 생성</small></label></div>
+    </div>
+    <div class="stats-controls" id="statsControls" hidden><label for="statsWindow">통계 기준</label><select id="statsWindow"><option value="10">최근 10회</option><option value="50" selected>최근 50회</option><option value="100">최근 100회</option></select></div>
+    <p class="data-status" id="dataStatus" aria-live="polite">과거 통계형을 선택하면 동행복권 공개 데이터를 불러옵니다.</p>
+  </section>
+
+  <section class="panel">
+    <h2>02. 추첨할 게임 수</h2>
     <p class="sub">한 번에 최대 5게임까지 번호를 만들 수 있어요.</p>
     <div class="count-row">
       <button id="minus" type="button" aria-label="게임 수 줄이기">−</button>
@@ -83,7 +95,7 @@ button{font:inherit}
     </div>
   </section>
   <section class="panel">
-    <h2>02. 추첨 결과</h2>
+    <h2>03. 추첨 결과</h2>
     <p class="sub">각 게임은 서로 독립적으로 1~45 중 6개 번호를 추첨합니다.</p>
     <div id="results" class="results" aria-live="polite">
       <div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>
@@ -103,99 +115,22 @@ button{font:inherit}
 <div class="toast" id="toast" role="status">복사했어요.</div>
 <script>
 const $=id=>document.getElementById(id);
-let gameCount=1;
-let latest=[];
-function randomInt(max){
-  if(window.crypto&&window.crypto.getRandomValues){
-    const limit=Math.floor(0x100000000/max)*max;
-    const value=new Uint32Array(1);
-    do{crypto.getRandomValues(value)}while(value[0]>=limit);
-    return value[0]%max;
-  }
-  return Math.floor(Math.random()*max);
-}
-function makeNumbers(){
-  const pool=Array.from({length:45},(_,i)=>i+1);
-  for(let i=pool.length-1;i>0;i--){
-    const j=randomInt(i+1);
-    [pool[i],pool[j]]=[pool[j],pool[i]];
-  }
-  return pool.slice(0,6).sort((a,b)=>a-b);
-}
-function colorClass(n){
-  if(n<=10)return 'yellow';
-  if(n<=20)return 'blue';
-  if(n<=30)return 'red';
-  if(n<=40)return 'gray';
-  return 'green';
-}
-function updateCount(){
-  $('count').textContent=gameCount;
-  $('minus').disabled=gameCount<=1;
-  $('plus').disabled=gameCount>=5;
-}
-function render(){
-  const root=$('results');
-  root.innerHTML='';
-  if(!latest.length){
-    root.innerHTML='<div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>';
-    $('copyAll').disabled=true;
-    return;
-  }
-  latest.forEach((numbers,index)=>{
-    const card=document.createElement('article');
-    card.className='result-card';
-    const head=document.createElement('div');
-    head.className='result-head';
-    const label=document.createElement('strong');
-    label.textContent=String(index+1).padStart(2,'0')+' 게임';
-    const meta=document.createElement('span');
-    meta.textContent='자동 생성';
-    head.append(label,meta);
-    const balls=document.createElement('div');
-    balls.className='balls';
-    numbers.forEach((number,i)=>{
-      const ball=document.createElement('span');
-      ball.className='ball '+colorClass(number);
-      ball.textContent=number;
-      ball.style.animationDelay=(i*65)+'ms';
-      balls.append(ball);
-    });
-    card.append(head,balls);
-    root.append(card);
-  });
-  $('copyAll').disabled=false;
-}
-function draw(){
-  latest=Array.from({length:gameCount},()=>makeNumbers());
-  render();
-}
-function showToast(message){
-  $('toast').textContent=message;
-  $('toast').classList.add('show');
-  clearTimeout(showToast.timer);
-  showToast.timer=setTimeout(()=>$('toast').classList.remove('show'),1800);
-}
-async function copyResults(){
-  if(!latest.length)return;
-  const text=latest.map((numbers,i)=>(i+1)+'게임: '+numbers.join(', ')).join('\n');
-  try{
-    await navigator.clipboard.writeText(text);
-    showToast('추첨 결과를 복사했어요.');
-  }catch(error){
-    const area=document.createElement('textarea');
-    area.value=text;area.style.position='fixed';area.style.opacity='0';
-    document.body.append(area);area.select();
-    const ok=document.execCommand('copy');area.remove();
-    showToast(ok?'추첨 결과를 복사했어요.':'복사에 실패했어요. 다시 시도해 주세요.');
-  }
-}
-$('minus').addEventListener('click',()=>{gameCount=Math.max(1,gameCount-1);updateCount()});
-$('plus').addEventListener('click',()=>{gameCount=Math.min(5,gameCount+1);updateCount()});
-$('draw').addEventListener('click',draw);
-$('reset').addEventListener('click',()=>{latest=[];render();showToast('결과를 초기화했어요.')});
-$('copyAll').addEventListener('click',copyResults);
-updateCount();
+let gameCount=1,latest=[],cachedDraws={},latestStrategyLabel='완전 무작위';
+function selectedStrategy(){return document.querySelector('input[name="strategy"]:checked').value}
+function randomInt(max){if(window.crypto&&window.crypto.getRandomValues){const limit=Math.floor(0x100000000/max)*max,value=new Uint32Array(1);do{crypto.getRandomValues(value)}while(value[0]>=limit);return value[0]%max}return Math.floor(Math.random()*max)}
+function makeNumbers(){const pool=Array.from({length:45},(_,i)=>i+1);for(let i=pool.length-1;i>0;i--){const j=randomInt(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,6).sort((a,b)=>a-b)}
+function weightedNumbers(freq){const pool=Array.from({length:45},(_,i)=>i+1),picked=[];while(picked.length<6){const total=pool.reduce((s,n)=>s+Math.max(.25,freq[n]||0),0);let point=Math.random()*total,chosen=pool[pool.length-1];for(const n of pool){point-=Math.max(.25,freq[n]||0);if(point<=0){chosen=n;break}}picked.push(chosen);pool.splice(pool.indexOf(chosen),1)}return picked.sort((a,b)=>a-b)}
+function uniqueGameLines(count){const pool=Array.from({length:45},(_,i)=>i+1);for(let i=pool.length-1;i>0;i--){const j=randomInt(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}return Array.from({length:count},(_,i)=>pool.slice(i*6,i*6+6).sort((a,b)=>a-b))}
+async function fetchJson(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);return response.json()}
+async function loadHistory(size){if(cachedDraws[size])return cachedDraws[size];$('dataStatus').textContent='동행복권에서 최근 '+size+'회 당첨 정보를 불러오는 중…';const main=await fetchJson('https://www.dhlottery.co.kr/selectMainInfo.do'),rounds=main?.data?.result?.pstLtEpstInfo?.lt645;if(!Array.isArray(rounds)||!rounds.length)throw new Error('최신 회차 정보를 확인할 수 없습니다.');let cursor=Math.max(...rounds.map(x=>Number(x.ltEpsd)).filter(Number.isFinite));if(!cursor)throw new Error('최신 회차 번호가 올바르지 않습니다.');const map=new Map();while(map.size<size&&cursor>0){const data=await fetchJson('https://www.dhlottery.co.kr/lt645/selectPstLt645InfoNew.do?srchDir=center&srchLtEpsd='+cursor),items=data?.data?.list;if(!Array.isArray(items)||!items.length)throw new Error('회차별 당첨번호 응답 형식이 예상과 다릅니다.');for(const item of items){const no=Number(item.ltEpsd),nums=Array.from({length:6},(_,i)=>Number(item['tm'+(i+1)+'WnNo']));if(no>0&&nums.every(n=>Number.isInteger(n)&&n>=1&&n<=45))map.set(no,nums)}const oldest=Math.min(...items.map(x=>Number(x.ltEpsd)).filter(Number.isFinite));if(!oldest||oldest>=cursor)break;cursor=oldest-1}const draws=Array.from(map.entries()).sort((a,b)=>b[0]-a[0]).slice(0,size);if(draws.length<size)throw new Error('요청한 '+size+'회 중 '+draws.length+'회만 확인했습니다.');cachedDraws[size]=draws;$('dataStatus').textContent='동행복권 공개 데이터 확인 완료 · 최신 '+draws[0][0]+'회 기준 최근 '+size+'회';return draws}
+function colorClass(n){return n<=10?'yellow':n<=20?'blue':n<=30?'red':n<=40?'gray':'green'}
+function updateCount(){$('count').textContent=gameCount;$('minus').disabled=gameCount<=1;$('plus').disabled=gameCount>=5}
+function render(){const root=$('results');root.innerHTML='';if(!latest.length){root.innerHTML='<div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>';$('copyAll').disabled=true;return}latest.forEach((numbers,index)=>{const card=document.createElement('article');card.className='result-card';const head=document.createElement('div');head.className='result-head';const label=document.createElement('strong');label.textContent=String(index+1).padStart(2,'0')+' 게임';const meta=document.createElement('span');meta.textContent=latestStrategyLabel;head.append(label,meta);const balls=document.createElement('div');balls.className='balls';numbers.forEach((number,i)=>{const ball=document.createElement('span');ball.className='ball '+colorClass(number);ball.textContent=number;ball.style.animationDelay=(i*65)+'ms';balls.append(ball)});card.append(head,balls);root.append(card)});$('copyAll').disabled=false}
+async function draw(){const strategy=selectedStrategy(),button=$('draw');button.disabled=true;try{if(strategy==='random'){latest=Array.from({length:gameCount},()=>makeNumbers());latestStrategyLabel='완전 무작위';$('dataStatus').textContent='외부 통계 없이 무작위로 생성했습니다.'}else if(strategy==='unique'){latest=uniqueGameLines(gameCount);latestStrategyLabel='게임 간 번호 중복 없음';$('dataStatus').textContent='이번 생성 결과에서 게임 간 번호 중복을 제거했습니다.'}else{const size=Number($('statsWindow').value),draws=await loadHistory(size),freq=Array(46).fill(0);draws.forEach(([,nums])=>nums.forEach(n=>freq[n]++));latest=Array.from({length:gameCount},()=>weightedNumbers(freq));latestStrategyLabel='최근 '+size+'회 통계형'}render()}catch(error){$('dataStatus').textContent='통계 데이터를 불러오지 못했습니다: '+error.message;showToast('번호 생성에 실패했어요.')}finally{button.disabled=false}}
+function showToast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$('toast').classList.remove('show'),1800)}
+async function copyResults(){if(!latest.length)return;const value=latest.map((nums,i)=>(i+1)+'게임: '+nums.join(', ')).join('\n');try{await navigator.clipboard.writeText(value);showToast('추첨 결과를 복사했어요.')}catch(error){const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();showToast(ok?'추첨 결과를 복사했어요.':'복사에 실패했어요. 다시 시도해 주세요.')}}
+document.querySelectorAll('input[name="strategy"]').forEach(input=>input.addEventListener('change',()=>{$('statsControls').hidden=selectedStrategy()!=='stats';$('dataStatus').textContent=selectedStrategy()==='stats'?'추첨하면 동행복권 공개 데이터를 불러옵니다.':''}));
+$('minus').addEventListener('click',()=>{gameCount=Math.max(1,gameCount-1);updateCount()});$('plus').addEventListener('click',()=>{gameCount=Math.min(5,gameCount+1);updateCount()});$('draw').addEventListener('click',draw);$('reset').addEventListener('click',()=>{latest=[];render();showToast('결과를 초기화했어요.')});$('copyAll').addEventListener('click',copyResults);updateCount();
 </script>
 </body>
 </html>

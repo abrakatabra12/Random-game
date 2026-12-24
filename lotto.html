@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f2e9">
+<title>로또 번호 추첨 | 내기 랜덤 게임</title>
+<style>
+:root{--wine:#713541;--rose:#8e4a57;--cream:#f7f2e9;--ink:#30272a;--muted:#8b7c7d;--line:#e8ddd5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,Pretendard,"Noto Sans KR",sans-serif}
+button{font:inherit}
+.wrap{max-width:900px;margin:auto;padding:28px 22px 60px}
+.brand{font-size:12px;letter-spacing:2px;color:var(--wine);font-weight:900}
+.brand a{color:inherit;text-decoration:none}
+.hero{text-align:center;padding:30px 0 25px}
+.mark{font-size:34px}
+.hero h1{font-size:clamp(30px,6vw,48px);margin:9px 0;color:var(--wine);letter-spacing:-2px}
+.hero p{color:var(--muted);margin:0;font-size:14px}
+.panel{background:#fffdfa;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 8px 30px #55332a08}
+.panel h2{font-size:16px;margin:0 0 8px}
+.sub{font-size:12px;color:var(--muted);margin:0 0 17px}
+.count-row{display:flex;align-items:center;justify-content:center;gap:20px;padding:12px 0 5px}
+.count-row button{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#f7efeb;color:var(--wine);font-size:24px;font-weight:700;cursor:pointer}
+.count-row button:disabled{opacity:.35;cursor:not-allowed}
+.count-value{min-width:100px;text-align:center}
+.count-value strong{display:block;font-size:32px;color:var(--wine);line-height:1.2}
+.count-value span{font-size:12px;color:var(--muted)}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:800;cursor:pointer;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--wine);color:white;min-width:190px}
+.secondary{background:#f1e7e3;color:var(--wine)}
+.results{display:grid;gap:13px}
+.result-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px 15px;animation:rise .35s both}
+.result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.result-head strong{font-size:13px;color:var(--wine)}
+.result-head span{font-size:11px;color:#a18f8d}
+.balls{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,12px);flex-wrap:nowrap}
+.ball{width:clamp(35px,8vw,52px);height:clamp(35px,8vw,52px);border-radius:50%;display:grid;place-items:center;color:white;font-size:clamp(14px,3vw,19px);font-weight:900;box-shadow:inset 0 -3px 0 #00000015,0 3px 7px #00000012;animation:pop .35s both}
+.ball.yellow{background:linear-gradient(145deg,#ffd95b,#f0aa16);color:#4d3510}
+.ball.blue{background:linear-gradient(145deg,#6db7fa,#2673d5)}
+.ball.red{background:linear-gradient(145deg,#ff8585,#e13d46)}
+.ball.gray{background:linear-gradient(145deg,#c4c8ce,#777f89)}
+.ball.green{background:linear-gradient(145deg,#8bdc9b,#2e9b5b)}
+.result-empty{text-align:center;padding:34px 12px;color:var(--muted);font-size:13px;line-height:1.7;background:#faf6f0;border:1px dashed var(--line);border-radius:16px}
+.result-empty strong{display:block;font-size:28px;margin-bottom:7px}
+.result-tools{display:flex;justify-content:flex-end;margin-top:13px}
+.copy{border:0;background:transparent;color:var(--wine);font-size:12px;font-weight:800;padding:8px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%}
+.note{font-size:11px;color:#a18f8d;text-align:center;line-height:1.6;margin:18px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);background:#30272a;color:white;padding:11px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footer{text-align:center;color:#a99b98;font-size:11px;margin-top:30px}
+@keyframes pop{from{opacity:0;transform:scale(.55) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.wrap{padding:20px 14px 40px}.panel{padding:17px}.ball{box-shadow:inset 0 -2px 0 #00000015,0 2px 5px #00000012}.balls{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><a href="../index.html">← 게임 선택으로</a></div>
+  <header class="hero">
+    <div class="mark">🍀</div>
+    <h1>로또 번호 추첨</h1>
+    <p>1부터 45까지, 행운의 번호 6개를 뽑아보세요.</p>
+  </header>
+  <section class="panel">
+    <h2>01. 추첨할 게임 수</h2>
+    <p class="sub">한 번에 최대 5게임까지 번호를 만들 수 있어요.</p>
+    <div class="count-row">
+      <button id="minus" type="button" aria-label="게임 수 줄이기">−</button>
+      <div class="count-value"><strong id="count">1</strong><span>게임</span></div>
+      <button id="plus" type="button" aria-label="게임 수 늘리기">＋</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="draw" type="button">🍀 번호 자동 추첨</button>
+      <button class="btn secondary" id="reset" type="button">초기화</button>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>02. 추첨 결과</h2>
+    <p class="sub">각 게임은 서로 독립적으로 1~45 중 6개 번호를 추첨합니다.</p>
+    <div id="results" class="results" aria-live="polite">
+      <div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>
+    </div>
+    <div class="result-tools"><button id="copyAll" class="copy" type="button" disabled>전체 결과 복사 ↗</button></div>
+    <div class="legend">
+      <span class="legend-item"><i class="dot" style="background:#f0b323"></i>1~10</span>
+      <span class="legend-item"><i class="dot" style="background:#347edb"></i>11~20</span>
+      <span class="legend-item"><i class="dot" style="background:#e64b50"></i>21~30</span>
+      <span class="legend-item"><i class="dot" style="background:#858c96"></i>31~40</span>
+      <span class="legend-item"><i class="dot" style="background:#36a565"></i>41~45</span>
+    </div>
+    <p class="note">번호는 무작위로 생성되며 당첨 확률을 높여주지 않습니다.<br>실제 로또 당첨 번호나 당첨 결과를 예측하는 기능은 아닙니다.</p>
+  </section>
+  <div class="footer">내기 랜덤 게임 · 로또 번호 추첨</div>
+</main>
+<div class="toast" id="toast" role="status">복사했어요.</div>
+<script>
+const $=id=>document.getElementById(id);
+let gameCount=1;
+let latest=[];
+function randomInt(max){
+  if(window.crypto&&window.crypto.getRandomValues){
+    const limit=Math.floor(0x100000000/max)*max;
+    const value=new Uint32Array(1);
+    do{crypto.getRandomValues(value)}while(value[0]>=limit);
+    return value[0]%max;
+  }
+  return Math.floor(Math.random()*max);
+}
+function makeNumbers(){
+  const pool=Array.from({length:45},(_,i)=>i+1);
+  for(let i=pool.length-1;i>0;i--){
+    const j=randomInt(i+1);
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  return pool.slice(0,6).sort((a,b)=>a-b);
+}
+function colorClass(n){
+  if(n<=10)return 'yellow';
+  if(n<=20)return 'blue';
+  if(n<=30)return 'red';
+  if(n<=40)return 'gray';
+  return 'green';
+}
+function updateCount(){
+  $('count').textContent=gameCount;
+  $('minus').disabled=gameCount<=1;
+  $('plus').disabled=gameCount>=5;
+}
+function render(){
+  const root=$('results');
+  root.innerHTML='';
+  if(!latest.length){
+    root.innerHTML='<div class="result-empty"><strong>🎱</strong>아직 추첨한 번호가 없어요.<br>위의 버튼을 눌러 행운의 번호를 뽑아보세요.</div>';
+    $('copyAll').disabled=true;
+    return;
+  }
+  latest.forEach((numbers,index)=>{
+    const card=document.createElement('article');
+    card.className='result-card';
+    const head=document.createElement('div');
+    head.className='result-head';
+    const label=document.createElement('strong');
+    label.textContent=String(index+1).padStart(2,'0')+' 게임';
+    const meta=document.createElement('span');
+    meta.textContent='자동 생성';
+    head.append(label,meta);
+    const balls=document.createElement('div');
+    balls.className='balls';
+    numbers.forEach((number,i)=>{
+      const ball=document.createElement('span');
+      ball.className='ball '+colorClass(number);
+      ball.textContent=number;
+      ball.style.animationDelay=(i*65)+'ms';
+      balls.append(ball);
+    });
+    card.append(head,balls);
+    root.append(card);
+  });
+  $('copyAll').disabled=false;
+}
+function draw(){
+  latest=Array.from({length:gameCount},()=>makeNumbers());
+  render();
+}
+function showToast(message){
+  $('toast').textContent=message;
+  $('toast').classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer=setTimeout(()=>$('toast').classList.remove('show'),1800);
+}
+async function copyResults(){
+  if(!latest.length)return;
+  const text=latest.map((numbers,i)=>(i+1)+'게임: '+numbers.join(', ')).join('\n');
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('추첨 결과를 복사했어요.');
+  }catch(error){
+    const area=document.createElement('textarea');
+    area.value=text;area.style.position='fixed';area.style.opacity='0';
+    document.body.append(area);area.select();
+    const ok=document.execCommand('copy');area.remove();
+    showToast(ok?'추첨 결과를 복사했어요.':'복사에 실패했어요. 다시 시도해 주세요.');
+  }
+}
+$('minus').addEventListener('click',()=>{gameCount=Math.max(1,gameCount-1);updateCount()});
+$('plus').addEventListener('click',()=>{gameCount=Math.min(5,gameCount+1);updateCount()});
+$('draw').addEventListener('click',draw);
+$('reset').addEventListener('click',()=>{latest=[];render();showToast('결과를 초기화했어요.')});
+$('copyAll').addEventListener('click',copyResults);
+updateCount();
+</script>
+</body>
+</html>

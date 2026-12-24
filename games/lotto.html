@@ -148,7 +148,4 @@ async function copyResults(){if(!latest.length)return;const value=latest.map((nu
 $('minus').addEventListener('click',()=>{gameCount=Math.max(1,gameCount-1);updateCount()});$('plus').addEventListener('click',()=>{gameCount=Math.min(5,gameCount+1);updateCount()});$('draw').addEventListener('click',draw);$('reset').addEventListener('click',()=>{drawSequence++;$('draw').disabled=false;$('globe').classList.remove('mixing');$('drawStatus').classList.remove('active');$('drawStatus').textContent='추첨 버튼을 누르면 공이 섞이기 시작합니다.';latest=[];render();showToast('결과를 초기화했어요.')});$('copyAll').addEventListener('click',copyResults);updateCount();
 </script>
 </body>
-</html.globe{width:184px;height:184px;flex:0 0 184px;position:relative;border:9px solid #aebfbd;border-radius:50%;background:radial-gradient(ellipse at 29% 22%,#ffffff 0 3%,#e8f1f0 8%,#c7d8d6 24%,#8fa9a7 58%,#526e6d 100%);box-shadow:inset -18px -20px 28px #243f3f70,inset 12px 10px 24px #ffffffd9,0 10px 18px #45332b30;overflow:hidden;transform-style:preserve-3d}
-.mix-ball{position:absolute;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 1px #0005;background:radial-gradient(circle at 30% 22%,#fff 0 4%,#ffe78b 12%,#f5c94c 40%,#9e5d08 100%);box-shadow:inset -4px -5px 7px #0005,inset 2px 3px 5px #ffffffa0,0 3px 5px #0004}
-@keyframes ballRelease{0%{opacity:0;transform:translate(-46px,-115px) scale(.55)}48%{opacity:1;transform:translate(-16px,-35px) scale(1.12)}78%{transform:translate(5px,5px) scale(.94)}100%{opacity:1;transform:translate(0,0) scale(1)}}
->
+</html>

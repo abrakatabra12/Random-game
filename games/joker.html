@@ -29,7 +29,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .status{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:12px}
 .turn{font-weight:800;color:var(--wine)}
 .table-area{border-radius:18px;background:radial-gradient(ellipse at center,#fff 0,#f8f1e9 72%);padding:24px 16px;min-height:250px}
-.deck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:14px;max-width:700px;margin:0 auto}
+.deck-grid{display:grid;grid-template-columns:repeat(var(--deck-columns,5),minmax(0,1fr));gap:14px;max-width:850px;margin:0 auto}
 .playing-card{position:relative;width:100%;max-width:132px;aspect-ratio:2.5/3.5;justify-self:center;padding:0;background:transparent;border-radius:13px;perspective:800px;box-shadow:0 5px 12px #3b25251c}
 .card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);border-radius:13px}
 .playing-card.revealed .card-inner{transform:rotateY(180deg)}
@@ -146,6 +146,8 @@ function makeCardElement(card,index){
  return button;
 }
 function renderDeck(){
+ const columns=deck.length<=5?deck.length:deck.length<=7?4:deck.length<=9?5:6;
+ $('deck').style.setProperty('--deck-columns',columns);
  $('deck').innerHTML='';
  deck.forEach((card,i)=>$('deck').append(makeCardElement(card,i)));
  $('progress').textContent=deck.filter(c=>c.drawn).length+' / '+deck.length;
